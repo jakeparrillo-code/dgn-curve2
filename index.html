@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DGN Curve — Daily Ranking</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpath id='b' d='M4 50 C18 50 24 14 32 14 C40 14 46 50 60 50 Z'/%3E%3CclipPath id='c'%3E%3Cuse href='%23b'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23F7F4ED'/%3E%3Cuse href='%23b' fill='%234B2E83'/%3E%3Cg clip-path='url(%23c)' stroke='%23F7F4ED' stroke-width='2.2'%3E%3Cline x1='21' y1='0' x2='21' y2='64'/%3E%3Cline x1='32' y1='0' x2='32' y2='64'/%3E%3Cline x1='43' y1='0' x2='43' y2='64'/%3E%3C/g%3E%3Cuse href='%23b' fill='none' stroke='%234B2E83' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F4ED;
+      --card: #FFFFFF;
+      --purple: #4B2E83;
+      --purple-q1: #F3EEFA;
+      --purple-q2: #D8C9EE;
+      --purple-q3: #9575CD;
+      --purple-q4: #4B2E83;
+      --purple-light: #EDE7F6;
+      --gold: #E5A900;
+      --gold-bg: #FFF9E6;
+      --ink: #111111;
+      --muted: #5A5650;
+      --border: #111111;
+      --green: #1B7A43;
+      --red: #B42318;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    #celebrationLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -24px;
+      will-change: transform, opacity;
+      animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(var(--spin, 540deg)) scale(1); opacity: 0; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Header & Archive Bar */
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .logo-curve {
+      width: 150px;
+      height: 62px;
+      display: block;
+    }
+
+    .logo-wordmark {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.05;
+      margin-top: 4px;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .archive-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      box-shadow: 3px 3px 0 var(--border);
+    }
+
+    .archive-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--purple);
+      white-space: nowrap;
+    }
+
+    .archive-select {
+      flex: 1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Main Card */
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 18px;
+      box-shadow: 4px 4px 0 var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timer-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #EAE5DC;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--purple);
+      transition: width 0.15s linear, background-color 0.2s ease;
+    }
+
+    .timer-fill.urgent {
+      background: var(--red);
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple);
+    }
+
+    .timer-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--purple-light);
+      color: var(--purple);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .timer-badge.urgent {
+      background: #FEE4E2;
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .topic-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .rank-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    /* Sortable 5-Item List */
+    .rank-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 10px;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .rank-item:active {
+      cursor: grabbing;
+    }
+
+    .rank-item.dragging {
+      opacity: 0.55;
+      background: var(--purple-light);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    .rank-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rank-text {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .move-controls {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .move-btn {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .move-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .move-btn:not(:disabled):active {
+      background: var(--purple-light);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--purple);
+      color: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--border);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--purple);
+      font-size: 13.5px;
+      padding: 10px 12px;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    /* Score Screen & 4-Section Gradient Bell Curve */
+    .score-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .score-big {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--purple);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .score-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .score-sub.timeout-note {
+      color: var(--red);
+    }
+
+    .curve-stage {
+      width: 100%;
+      margin: 8px 0 10px;
+    }
+
+    .curve-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .tier-labels {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tier-col {
+      padding: 5px 2px;
+      border-radius: 6px;
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .tier-col.highlighted {
+      background: var(--purple-light);
+      border-color: var(--purple);
+    }
+
+    .tier-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .tier-range {
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .stamp-wrap {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .stamp {
+      display: inline-block;
+      padding: 5px 14px;
+      border: 2.5px solid var(--purple);
+      border-radius: 5px;
+      color: var(--purple);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transform: rotate(-1.5deg);
+      background: #FFFFFF;
+    }
+
+    .stamp.valedictorian-stamp {
+      border-color: var(--gold);
+      background: var(--gold-bg);
+      color: var(--purple);
+      box-shadow: 2px 2px 0 var(--purple);
+      animation: stampSlam 0.55s cubic-bezier(0.2, 1.55, 0.35, 1) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.1) rotate(-8deg); }
+      65% { opacity: 1; transform: scale(0.94) rotate(-1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-1.5deg); }
+    }
+
+    /* Comparison Table: Your Rank vs Crowd Consensus */
+    .compare-box {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: var(--bg);
+    }
+
+    .compare-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--purple);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #DDD8CE;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #FFFFFF;
+    }
+
+    .compare-row:last-child {
+      border-bottom: none;
+    }
+
+    .compare-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--purple);
+      min-width: 16px;
+    }
+
+    /* Group Chat Trash-Talk Shuffler Box */
+    .trash-talk-box {
+      border: 2px dashed var(--purple);
+      border-radius: 8px;
+      background: var(--purple-q1);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .trash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .trash-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--purple);
+    }
+
+    .shuffle-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--purple);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+
+    .shuffle-btn:active {
+      background: var(--purple-light);
+    }
+
+    .trash-quote {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+      font-style: italic;
+    }
+
+    .copy-confirm {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      text-align: center;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    footer {
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 36px 12px;
+      font-weight: 700;
+      color: var(--purple);
+    }
+  </style>
+</head>
+<body>
+  <div id="celebrationLayer" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <a href="./" class="logo-wrap" aria-label="DGN Curve Home">
+        <svg class="logo-curve" viewBox="0 0 200 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <path id="logoBellShape" d="M 8 76 C 48 76, 68 10, 100 10 C 132 10, 152 76, 192 76 Z" />
+            <clipPath id="logoClip">
+              <use href="#logoBellShape" />
+            </clipPath>
+          </defs>
+          <use href="#logoBellShape" fill="#4B2E83" />
+          <g clip-path="url(#logoClip)" stroke="#F7F4ED" stroke-width="3.5">
+            <line x1="62" y1="0" x2="62" y2="84" />
+            <line x1="100" y1="0" x2="100" y2="84" />
+            <line x1="138" y1="0" x2="138" y2="84" />
+          </g>
+          <use href="#logoBellShape" stroke="#4B2E83" stroke-width="4" stroke-linejoin="round" />
+        </svg>
+        <div class="logo-wordmark">DGN Curve</div>
+      </a>
+      <div class="tagline">Rank the 5 before the clock hits zero.</div>
+    </header>
+
+    <!-- Past Days Archive Selector -->
+    <div class="archive-bar hidden" id="archiveBar">
+      <span class="archive-label">Daily Archive</span>
+      <select class="archive-select" id="archiveSelect" aria-label="Select date"></select>
+    </div>
+
+    <!-- Loading Card -->
+    <div class="card" id="loadingCard">
+      <div class="loading-state">Loading today's ranking...</div>
+    </div>
+
+    <!-- Active Ranking Card -->
+    <div class="card hidden" id="playCard">
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="card-top-row">
+        <span class="kicker" id="dateKicker">TODAY'S RANKING</span>
+        <span class="timer-badge" id="timerBadge">25s</span>
+      </div>
+      <div class="topic-title" id="topicTitle"></div>
+      <div class="rank-hint">Drag or tap arrows to rank #1 (Best) down to #5.</div>
+
+      <ul class="rank-list" id="rankList"></ul>
+
+      <button type="button" class="btn" id="lockBtn">Lock In My Ranking</button>
+    </div>
+
+    <!-- Score & Bell Curve Card -->
+    <div class="card hidden" id="scoreCard">
+      <div class="score-header">
+        <div class="score-big" id="scorePct">88%</div>
+        <div class="score-sub" id="scoreSub">ALIGNED WITH DGN</div>
+      </div>
+
+      <div class="curve-stage">
+        <svg class="curve-svg" viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="bellArc" d="M 16 136 C 85 136, 122 22, 180 22 C 238 22, 275 136, 344 136" />
+            <path id="bellFillPath" d="M 16 136 C 85 136, 122 22, 180 22 C 238 22, 275 136, 344 136 Z" />
+            <!-- Clip to the Bell Curve Shape -->
+            <clipPath id="bellClip">
+              <use href="#bellFillPath" />
+            </clipPath>
+            <!-- Dynamic Progress Reveal Clip (sweeps left-to-right with the marker) -->
+            <clipPath id="progressRevealClip">
+              <rect id="progressRevealRect" x="16" y="0" width="0" height="155" />
+            </clipPath>
+          </defs>
+
+          <!-- Stepped 4-Section Purple Gradient Fill (Light Left -> Dark Purple Right) -->
+          <g clip-path="url(#bellClip)">
+            <g clip-path="url(#progressRevealClip)">
+              <!-- Q1: Unexcused Absence (x=16 to 98, width=82) - Very Light Purple -->
+              <rect x="16" y="0" width="82" height="150" fill="#F3EEFA" />
+              <!-- Q2: Test Retaker (x=98 to 180, width=82) - Soft Lavender -->
+              <rect x="98" y="0" width="82" height="150" fill="#D8C9EE" />
+              <!-- Q3: Honor Roll (x=180 to 262, width=82) - Medium Purple -->
+              <rect x="180" y="0" width="82" height="150" fill="#9575CD" />
+              <!-- Q4: Valedictorian (x=262 to 344, width=82) - Deep DGN Purple -->
+              <rect x="262" y="0" width="82" height="150" fill="#4B2E83" />
+            </g>
+
+            <!-- 3 Permanent Evenly-Spaced Vertical Section Dividers (Always Visible) -->
+            <line x1="98" y1="0" x2="98" y2="150" stroke="#4B2E83" stroke-width="2" />
+            <line x1="180" y1="0" x2="180" y2="150" stroke="#4B2E83" stroke-width="2" />
+            <line x1="262" y1="0" x2="262" y2="150" stroke="#4B2E83" stroke-width="2" />
+          </g>
+
+          <!-- Outlined Bell Curve & Baseline -->
+          <line x1="12" y1="136" x2="348" y2="136" stroke="#4B2E83" stroke-width="3.5" stroke-linecap="round" />
+          <use href="#bellArc" fill="none" stroke="#4B2E83" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Animated Marker + Score Callout -->
+          <g id="curveMarker" transform="translate(16, 136)">
+            <circle cx="0" cy="0" r="8" fill="#4B2E83" stroke="#FFFFFF" stroke-width="2.5" />
+            <g transform="translate(0, -28)">
+              <rect x="-34" y="-12" width="68" height="22" rx="5" fill="#4B2E83" />
+              <polygon points="-5,10 5,10 0,15" fill="#4B2E83" />
+              <text id="markerLabel" x="0" y="3" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="11" font-weight="800">You: 92%</text>
+            </g>
+          </g>
+        </svg>
+
+        <div class="tier-labels">
+          <div class="tier-col" id="col-unexcused">
+            <div class="tier-name">Unexcused Absence</div>
+            <div class="tier-range">(0%–50%)</div>
+          </div>
+          <div class="tier-col" id="col-retaker">
+            <div class="tier-name">Test Retaker</div>
+            <div class="tier-range">(51%–70%)</div>
+          </div>
+          <div class="tier-col" id="col-honor">
+            <div class="tier-name">Honor Roll</div>
+            <div class="tier-range">(71%–89%)</div>
+          </div>
+          <div class="tier-col" id="col-valedictorian">
+            <div class="tier-name">Valedictorian</div>
+            <div class="tier-range">(90%–100%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stamp-wrap">
+        <span class="stamp" id="tierStamp">★ VALEDICTORIAN ★</span>
+      </div>
+
+      <!-- Your Ranking vs Crowd Consensus -->
+      <div class="compare-box">
+        <div class="compare-head">
+          <span>Your Ranking</span>
+          <span>DGN Consensus</span>
+        </div>
+        <div id="compareRows"></div>
+      </div>
+
+      <!-- Trash-Talk Shuffle Box -->
+      <div class="trash-talk-box">
+        <div class="trash-top">
+          <span class="trash-label">Group Chat Trash Talk</span>
+          <button type="button" class="shuffle-btn" id="shuffleBtn">↻ Shuffle</button>
+        </div>
+        <div class="trash-quote" id="trashQuote"></div>
+      </div>
+
+      <button type="button" class="btn" id="shareBtn">Share my hot takes in the group chat</button>
+      <div class="copy-confirm" id="copyConfirm"></div>
+    </div>
+
+    <footer>A Web project by Eloise Parrillo.</footer>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzS9n68K6S4A8yguYW4kolik0IpovFEW_39ZgykUmroQ6ji4tWo248XTM66bx38PO2x/exec';
+    const QUESTION_TIME_LIMIT = 25;
+
+    let currentTopic = null;
+    let currentItems = [];
+    let archiveList = [];
+    let timeRemaining = QUESTION_TIME_LIMIT;
+    let timerInterval = null;
+    let isLocked = false;
+    let trashIndex = 0;
+    let lastScorePayload = null;
+
+    const loadingCard = document.getElementById('loadingCard');
+    const playCard = document.getElementById('playCard');
+    const scoreCard = document.getElementById('scoreCard');
+    const timerFill = document.getElementById('timerFill');
+    const timerBadge = document.getElementById('timerBadge');
+    const archiveBar = document.getElementById('archiveBar');
+    const archiveSelect = document.getElementById('archiveSelect');
+    const celebrationLayer = document.getElementById('celebrationLayer');
+
+    function getTierFromScore(score) {
+      if (score >= 90) return 'Valedictorian';
+      if (score >= 71) return 'Honor Roll';
+      if (score >= 51) return 'Test Retaker';
+      return 'Unexcused Absence';
+    }
+
+    function launchValedictorianCelebration() {
+      celebrationLayer.innerHTML = '';
+      const colors = ['#4B2E83', '#7E57C2', '#E5A900', '#FFD54F', '#111111'];
+      const symbols = ['★', '🎓', '✦'];
+
+      for (let i = 0; i < 55; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const left = Math.random() * 100;
+        const drift = (Math.random() - 0.5) * 180;
+        const spin = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540);
+        const dur = 1.6 + Math.random() * 1.1;
+        const delay = Math.random() * 0.25;
+
+        piece.style.left = `${left}%`;
+        piece.style.setProperty('--drift', `${drift.toFixed(0)}px`);
+        piece.style.setProperty('--spin', `${spin.toFixed(0)}deg`);
+        piece.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+        piece.style.animationDelay = `${delay.toFixed(2)}s`;
+
+        if (i % 5 === 0) {
+          piece.textContent = symbols[i % symbols.length];
+          piece.style.fontSize = `${14 + Math.random() * 8}px`;
+          piece.style.color = colors[i % colors.length];
+          piece.style.fontWeight = '800';
+        } else {
+          piece.style.width = `${(7 + Math.random() * 6).toFixed(0)}px`;
+          piece.style.height = `${(10 + Math.random() * 8).toFixed(0)}px`;
+          piece.style.borderRadius = '2px';
+          piece.style.backgroundColor = colors[i % colors.length];
+        }
+        celebrationLayer.appendChild(piece);
+      }
+      setTimeout(() => { celebrationLayer.innerHTML = ''; }, 3200);
+    }
+
+    async function loadTopic(dateStr = '') {
+      stopTimer();
+      isLocked = false;
+      scoreCard.classList.add('hidden');
+      playCard.classList.add('hidden');
+      loadingCard.classList.remove('hidden');
+      loadingCard.innerHTML = '<div class="loading-state">Loading ranking...</div>';
+
+      try {
+        const url = dateStr ? `${API_URL}?date=${encodeURIComponent(dateStr)}` : API_URL;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+
+        if (!data.topic || !data.topic.items || data.topic.items.length === 0) {
+          loadingCard.innerHTML = '<div class="loading-state">No active topics found in your sheet yet.</div>';
+          return;
+        }
+
+        currentTopic = data.topic;
+        currentItems = [...data.topic.items];
+        archiveList = data.archive || [];
+
+        renderArchiveDropdown(currentTopic.publish_date, data.today);
+        renderPlayCard(data.today);
+      } catch (err) {
+        loadingCard.innerHTML = `<div class="loading-state">Could not connect to DGN Curve server.<br><small style="font-weight:500;color:#5A5650;">(${err.message})</small></div>`;
+      }
+    }
+
+    function renderArchiveDropdown(selectedDate, todayStr) {
+      if (archiveList.length <= 1) {
+        archiveBar.classList.add('hidden');
+        return;
+      }
+      archiveBar.classList.remove('hidden');
+      archiveSelect.innerHTML = archiveList.map(entry => {
+        const tag = entry.publish_date === todayStr ? 'Today' : entry.publish_date;
+        const sel = entry.publish_date === selectedDate ? 'selected' : '';
+        return `<option value="${entry.publish_date}" ${sel}>${tag} — ${entry.category_title}</option>`;
+      }).join('');
+    }
+
+    archiveSelect.addEventListener('change', (e) => {
+      loadTopic(e.target.value);
+    });
+
+    function renderPlayCard(todayStr) {
+      loadingCard.classList.add('hidden');
+      scoreCard.classList.add('hidden');
+      playCard.classList.remove('hidden');
+
+      document.getElementById('dateKicker').textContent =
+        currentTopic.publish_date === todayStr
+          ? `TODAY'S RANKING • ${currentTopic.publish_date}`
+          : `ARCHIVE • ${currentTopic.publish_date}`;
+
+      document.getElementById('topicTitle').textContent = currentTopic.category_title;
+      document.getElementById('lockBtn').disabled = false;
+      document.getElementById('lockBtn').textContent = 'Lock In My Ranking';
+
+      renderSortableList();
+      startTimer();
+    }
+
+    function renderSortableList() {
+      const listEl = document.getElementById('rankList');
+      listEl.innerHTML = currentItems.map((item, idx) => `
+        <li class="rank-item" draggable="true" data-index="${idx}">
+          <span class="rank-num">${idx + 1}</span>
+          <span class="rank-text">${escapeHtml(item)}</span>
+          <div class="move-controls">
+            <button type="button" class="move-btn" data-dir="-1" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
+            <button type="button" class="move-btn" data-dir="1" data-idx="${idx}" ${idx === currentItems.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
+          </div>
+        </li>
+      `).join('');
+
+      // Arrow buttons
+      listEl.querySelectorAll('.move-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isLocked) return;
+          const idx = Number(btn.dataset.idx);
+          const dir = Number(btn.dataset.dir);
+          const swapIdx = idx + dir;
+          if (swapIdx < 0 || swapIdx >= currentItems.length) return;
+          [currentItems[idx], currentItems[swapIdx]] = [currentItems[swapIdx], currentItems[idx]];
+          renderSortableList();
+        });
+      });
+
+      // Drag-and-drop
+      let dragSrcIndex = null;
+      listEl.querySelectorAll('.rank-item').forEach(li => {
+        li.addEventListener('dragstart', () => {
+          if (isLocked) return;
+          dragSrcIndex = Number(li.dataset.index);
+          li.classList.add('dragging');
+        });
+        li.addEventListener('dragend', () => {
+          li.classList.remove('dragging');
+        });
+        li.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        li.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (isLocked || dragSrcIndex === null) return;
+          const targetIndex = Number(li.dataset.index);
+          if (dragSrcIndex !== targetIndex) {
+            const moved = currentItems.splice(dragSrcIndex, 1)[0];
+            currentItems.splice(targetIndex, 0, moved);
+            renderSortableList();
+          }
+        });
+      });
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const displaySec = Math.max(0, Math.ceil(timeRemaining));
+      const pct = Math.max(0, Math.min(100, (timeRemaining / QUESTION_TIME_LIMIT) * 100));
+      timerBadge.textContent = `${displaySec}s`;
+      timerFill.style.width = `${pct}%`;
+
+      if (displaySec <= 5) {
+        timerBadge.classList.add('urgent');
+        timerFill.classList.add('urgent');
+      } else {
+        timerBadge.classList.remove('urgent');
+        timerFill.classList.remove('urgent');
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeRemaining = QUESTION_TIME_LIMIT;
+      updateTimerUI();
+
+      let lastTick = performance.now();
+      timerInterval = setInterval(() => {
+        if (isLocked) return;
+        const now = performance.now();
+        const delta = (now - lastTick) / 1000;
+        lastTick = now;
+        timeRemaining -= delta;
+
+        if (timeRemaining <= 0) {
+          timeRemaining = 0;
+          updateTimerUI();
+          stopTimer();
+          submitRanking(true);
+        } else {
+          updateTimerUI();
+        }
+      }, 100);
+    }
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      if (!isLocked) submitRanking(false);
+    });
+
+    async function submitRanking(timedOut) {
+      if (isLocked) return;
+      isLocked = true;
+      stopTimer();
+
+      const lockBtn = document.getElementById('lockBtn');
+      lockBtn.disabled = true;
+      lockBtn.textContent = timedOut ? "Time's up — grading..." : 'Grading on the curve...';
+
+      const elapsedSeconds = Number((QUESTION_TIME_LIMIT - timeRemaining).toFixed(1));
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            topic_id: currentTopic.topic_id,
+            ranking: currentItems,
+            time_seconds: elapsedSeconds
+          })
+        });
+        const data = await res.json();
+        const finalPct = timedOut ? 0 : Number(data.alignment_pct || 0);
+        const crowdOrder = Array.isArray(data.crowd_order) && data.crowd_order.length === 5
+          ? data.crowd_order
+          : [...currentItems];
+
+        showScoreScreen(finalPct, crowdOrder, timedOut, elapsedSeconds);
+      } catch (err) {
+        const fallbackPct = timedOut ? 0 : 82;
+        showScoreScreen(fallbackPct, [...currentItems], timedOut, elapsedSeconds);
+      }
+    }
+
+    function buildTrashTalkLines(pct, tier, topPick, bottomPick, timedOut) {
+      if (timedOut) {
+        return [
+          `The 25-second bell rang before I could even lock in "${topPick}" at #1. Unexcused Absence.`,
+          `Clocked out on today's DGN Curve (0%). Clearly I needed an extra passing period.`,
+          `Got hit with a tardy slip on today's DGN Curve—couldn't rank "${topPick}" in time.`
+        ];
+      }
+      if (pct >= 90) {
+        return [
+          `${pct}% aligned (${tier}). Put "${topPick}" #1 and "${bottomPick}" dead last—pure DGN consensus.`,
+          `Valedictorian on today's DGN Curve (${pct}%). Everyone else is just copying my notes.`,
+          `${pct}% on the DGN Curve. Honestly, putting "${topPick}" at #1 was effortless.`
+        ];
+      }
+      if (pct >= 71) {
+        return [
+          `${pct}% aligned (${tier}). We agree "${topPick}" belongs at the top, even if some of you are sleeping on my #2.`,
+          `Honor Roll (${pct}%) on today's DGN Curve. Solid taste, minimal notes needed.`,
+          `Scored ${pct}% (${tier})—putting "${bottomPick}" at #5 is just common sense.`
+        ];
+      }
+      if (pct >= 51) {
+        return [
+          `${pct}% aligned (${tier}). I put "${topPick}" #1 and half of DGN clearly needs to retake this test.`,
+          `Test Retaker (${pct}%) on today's DGN Curve. I stand by "${topPick}" at #1 and "${bottomPick}" at #5.`,
+          `Only ${pct}% aligned with the crowd—good thing I don't grade my hot takes on a curve.`
+        ];
+      }
+      return [
+        `${pct}% aligned (Unexcused Absence). I put "${topPick}" #1 and "${bottomPick}" last—fight me in the Commons.`,
+        `Unexcused Absence (${pct}%) on today's DGN Curve. The rest of you are completely wrong about "${topPick}".`,
+        `${pct}% aligned. Skipping class today because DGN has zero taste for putting "${bottomPick}" anywhere near the top.`
+      ];
+    }
+
+    function showScoreScreen(pct, crowdOrder, timedOut, elapsedSeconds) {
+      playCard.classList.add('hidden');
+      scoreCard.classList.remove('hidden');
+
+      const tier = getTierFromScore(pct);
+      const isValedictorian = tier === 'Valedictorian';
+
+      document.getElementById('scorePct').textContent = `${pct}%`;
+      const scoreSub = document.getElementById('scoreSub');
+      if (timedOut) {
+        scoreSub.textContent = "TIME'S UP (0% • UNEXCUSED ABSENCE)";
+        scoreSub.classList.add('timeout-note');
+      } else {
+        scoreSub.textContent = `ALIGNED WITH DGN • LOCKED IN ${elapsedSeconds}s`;
+        scoreSub.classList.remove('timeout-note');
+      }
+
+      document.getElementById('markerLabel').textContent = `You: ${pct}%`;
+
+      const stampEl = document.getElementById('tierStamp');
+      stampEl.classList.remove('valedictorian-stamp');
+      stampEl.textContent = isValedictorian ? '★ VALEDICTORIAN ★' : tier.toUpperCase();
+      if (isValedictorian) {
+        void stampEl.offsetWidth;
+        stampEl.classList.add('valedictorian-stamp');
+      }
+
+      // Highlight active tier label
+      ['col-unexcused', 'col-retaker', 'col-honor', 'col-valedictorian'].forEach(id => {
+        document.getElementById(id).classList.remove('highlighted');
+      });
+      if (pct <= 50) document.getElementById('col-unexcused').classList.add('highlighted');
+      else if (pct <= 70) document.getElementById('col-retaker').classList.add('highlighted');
+      else if (pct <= 89) document.getElementById('col-honor').classList.add('highlighted');
+      else document.getElementById('col-valedictorian').classList.add('highlighted');
+
+      // Render comparison table
+      const compareRows = document.getElementById('compareRows');
+      compareRows.innerHTML = currentItems.map((myItem, idx) => `
+        <div class="compare-row">
+          <div class="compare-cell"><span class="mini-num">#${idx + 1}</span><span>${escapeHtml(myItem)}</span></div>
+          <div class="compare-cell"><span class="mini-num">#${idx + 1}</span><span>${escapeHtml(crowdOrder[idx] || '')}</span></div>
+        </div>
+      `).join('');
+
+      // Setup trash talk shuffler
+      const lines = buildTrashTalkLines(pct, tier, currentItems[0], currentItems[currentItems.length - 1], timedOut);
+      trashIndex = 0;
+      const trashQuoteEl = document.getElementById('trashQuote');
+      trashQuoteEl.textContent = `"${lines[trashIndex]}"`;
+
+      document.getElementById('shuffleBtn').onclick = () => {
+        trashIndex = (trashIndex + 1) % lines.length;
+        trashQuoteEl.textContent = `"${lines[trashIndex]}"`;
+        document.getElementById('copyConfirm').textContent = '';
+      };
+
+      lastScorePayload = { pct, tier, lines };
+
+      document.getElementById('shareBtn').onclick = () => {
+        const shareUrl = window.location.origin + window.location.pathname;
+        const shareText = [
+          `DGN Curve (${currentTopic.publish_date}) — ${currentTopic.category_title}`,
+          `${pct}% Aligned • ${tier}`,
+          `"${lines[trashIndex]}"`,
+          shareUrl
+        ].join('\n');
+
+        navigator.clipboard.writeText(shareText).then(() => {
+          document.getElementById('copyConfirm').textContent = 'Hot takes copied — paste into your group chat!';
+        });
+      };
+
+      // Map score linearly across the 4 equal-width curve quarters (x=16 to x=344)
+      const targetRatio = pct === 0 ? 0.0 : Math.max(0.02, Math.min(0.98, pct / 100));
+      animateCurveAndFill(targetRatio, () => {
+        if (isValedictorian) launchValedictorianCelebration();
+      });
+    }
+
+    function animateCurveAndFill(targetRatio, onComplete) {
+      const path = document.getElementById('bellArc');
+      const marker = document.getElementById('curveMarker');
+      const revealRect = document.getElementById('progressRevealRect');
+      const totalLen = path.getTotalLength();
+      const endLen = totalLen * targetRatio;
+      const duration = targetRatio === 0 ? 150 : 900;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const pt = path.getPointAtLength(endLen * eased);
+
+        marker.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+        revealRect.setAttribute('width', Math.max(0, pt.x - 16).toFixed(1));
+
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else if (typeof onComplete === 'function') {
+          onComplete();
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadTopic();
+  </script>
+</body>
+</html>
