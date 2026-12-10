@@ -738,7 +738,7 @@
       min-height: 16px;
     }
 
-    /* Bottom Archive Controls (Below the Card) */
+    /* Bottom Archive Controls */
     .bottom-archive-controls {
       width: 100%;
       display: grid;
@@ -1212,6 +1212,23 @@
       setTimeout(() => { celebrationLayer.innerHTML = ''; }, 3300);
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          ...options,
+          signal: controller.signal,
+          cache: 'no-store'
+        });
+        clearTimeout(id);
+        return res;
+      } catch (err) {
+        clearTimeout(id);
+        throw err;
+      }
+    }
+
     async function initApp() {
       const todayKey = getCentralToday();
       const cacheKey = `${CACHE_KEY_PREFIX}${todayKey}`;
@@ -1235,36 +1252,47 @@
         loadingCard.classList.remove('hidden');
       }
 
-      try {
-        const res = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
-        const topicsList = (data.all_topics && data.all_topics.length > 0)
-          ? data.all_topics
-          : (data.topic ? [data.topic] : []);
+      const requestUrl = `${API_URL}?t=${Date.now()}`;
 
-        if (topicsList.length === 0) {
-          loadingText.textContent = 'No active topics found in your sheet yet.';
-          return;
-        }
-
-        allTopics = topicsList;
-        serverToday = data.today || todayKey;
-
+      for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          localStorage.setItem(cacheKey, JSON.stringify({
-            today: serverToday,
-            all_topics: allTopics
-          }));
-        } catch (e) {}
+          const res = await fetchWithTimeout(requestUrl, {
+            method: 'GET',
+            redirect: 'follow'
+          }, 8000);
+          const data = await res.json();
+          const topicsList = (data.all_topics && data.all_topics.length > 0)
+            ? data.all_topics
+            : (data.topic ? [data.topic] : []);
 
-        if (!renderedFromCache) {
-          selectTopicByDate('');
-        } else {
-          updateBottomArchiveControls();
-        }
-      } catch (err) {
-        if (!renderedFromCache) {
-          loadingText.innerHTML = `Could not connect to DGN Curve server.<br><small style="font-weight:500;color:#5A5650;">(${err.message})</small>`;
+          if (topicsList.length === 0) {
+            loadingText.textContent = 'No active topics found in your sheet yet.';
+            return;
+          }
+
+          allTopics = topicsList;
+          serverToday = data.today || todayKey;
+
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({
+              today: serverToday,
+              all_topics: allTopics
+            }));
+          } catch (e) {}
+
+          if (!renderedFromCache) {
+            selectTopicByDate('');
+          } else {
+            updateBottomArchiveControls();
+          }
+          return;
+        } catch (err) {
+          if (attempt === 2 && !renderedFromCache) {
+            loadingText.innerHTML = `
+              Taking longer than usual to reach DGN Curve.<br><br>
+              <button type="button" class="btn" style="max-width:220px;padding:10px 14px;font-size:14px;" onclick="initApp()">Tap to Retry</button>
+            `;
+          }
         }
       }
     }
@@ -1578,22 +1606,17 @@
         ? QUESTION_TIME_LIMIT
         : Number((QUESTION_TIME_LIMIT - timeRemaining).toFixed(1));
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
-
       try {
-        const res = await fetch(API_URL, {
+        const res = await fetchWithTimeout(API_URL, {
           method: 'POST',
           redirect: 'follow',
-          signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             topic_id: currentTopic.topic_id,
             ranking: completedRanking,
             time_seconds: elapsedSeconds
           })
-        });
-        clearTimeout(timeoutId);
+        }, 5000);
         const data = await res.json();
         const finalPct = timedOut ? 0 : Number(data.alignment_pct || 0);
         const crowdOrder = Array.isArray(data.crowd_order) && data.crowd_order.length === 5
@@ -1602,7 +1625,6 @@
 
         showScoreScreen(finalPct, completedRanking, crowdOrder, timedOut, elapsedSeconds);
       } catch (err) {
-        clearTimeout(timeoutId);
         const fallbackPct = timedOut ? 0 : 82;
         showScoreScreen(fallbackPct, completedRanking, [...completedRanking], timedOut, elapsedSeconds);
       }
