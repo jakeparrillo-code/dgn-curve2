@@ -968,7 +968,6 @@
           localStorage.setItem(cacheKey, JSON.stringify(data));
         } catch (e) {}
 
-        // Only re-render if we didn't already render from cache, or if the topic changed
         if (!renderedFromCache || !currentTopic || data.topic?.topic_id !== currentTopic.topic_id) {
           applyTopicData(data);
         } else {
@@ -1218,11 +1217,14 @@
       lockBtn.textContent = timedOut ? "Time's up — grading..." : 'Grading on the curve...';
 
       const elapsedSeconds = Number((QUESTION_TIME_LIMIT - timeRemaining).toFixed(1));
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 6000);
 
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
           redirect: 'follow',
+          signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             topic_id: currentTopic.topic_id,
@@ -1230,6 +1232,7 @@
             time_seconds: elapsedSeconds
           })
         });
+        clearTimeout(timeoutId);
         const data = await res.json();
         const finalPct = timedOut ? 0 : Number(data.alignment_pct || 0);
         const crowdOrder = Array.isArray(data.crowd_order) && data.crowd_order.length === 5
@@ -1238,6 +1241,7 @@
 
         showScoreScreen(finalPct, completedRanking, crowdOrder, timedOut, elapsedSeconds);
       } catch (err) {
+        clearTimeout(timeoutId);
         const fallbackPct = timedOut ? 0 : 82;
         showScoreScreen(fallbackPct, completedRanking, [...completedRanking], timedOut, elapsedSeconds);
       }
