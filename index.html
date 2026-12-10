@@ -87,6 +87,24 @@
       100% { transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(var(--spin, 540deg)) scale(1); opacity: 0; }
     }
 
+    /* Floating Touch Drag Ghost */
+    .touch-drag-ghost {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      padding: 9px 14px;
+      background: var(--purple);
+      color: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+      transform: translate(-50%, -115%) scale(1.04);
+      white-space: nowrap;
+    }
+
     .container {
       width: 100%;
       max-width: 480px;
@@ -229,6 +247,7 @@
       padding: 8px 10px;
       transition: all 0.14s ease;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     .rank-slot.empty {
@@ -245,8 +264,9 @@
     .rank-slot.empty.drag-over,
     .rank-slot.filled.drag-over {
       border-color: var(--purple);
+      border-style: solid;
       background: var(--purple-light);
-      transform: scale(1.01);
+      transform: scale(1.015);
     }
 
     .rank-slot.filled {
@@ -254,10 +274,16 @@
       border: 2px solid var(--border);
       cursor: grab;
       box-shadow: 2px 2px 0 var(--border);
+      touch-action: none;
     }
 
     .rank-slot.filled:active {
       cursor: grabbing;
+    }
+
+    .rank-slot.being-dragged,
+    .choice-chip.being-dragged {
+      opacity: 0.4;
     }
 
     .slot-badge {
@@ -385,10 +411,12 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--ink);
-      cursor: pointer;
+      cursor: grab;
       box-shadow: 2px 2px 0 var(--border);
       transition: transform 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
     }
 
     .choice-chip:hover {
@@ -397,6 +425,7 @@
     }
 
     .choice-chip:active {
+      cursor: grabbing;
       transform: translate(1px, 1px);
       box-shadow: 1px 1px 0 var(--border);
     }
@@ -608,9 +637,9 @@
       line-height: 1.1;
     }
 
-    /* Comparison Table with Aligned Row Highlights */
+    /* Comparison Table with Center Divider Line & VS Column */
     .compare-box {
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
       margin-bottom: 16px;
@@ -619,27 +648,55 @@
 
     .compare-head {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 34px 1fr;
       background: var(--purple);
       color: #FFFFFF;
       font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 8px 10px;
-      border-bottom: 1.5px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      align-items: center;
+    }
+
+    .compare-head-cell {
+      padding: 8px 9px;
+    }
+
+    .compare-head-vs {
+      text-align: center;
+      font-size: 9.5px;
+      opacity: 0.9;
+      padding: 8px 0;
+      position: relative;
+    }
+
+    .compare-head-vs::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5px;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateX(-50%);
+    }
+
+    .compare-head-vs span {
+      position: relative;
+      z-index: 1;
+      background: var(--purple);
+      padding: 1px 3px;
     }
 
     .compare-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 8px 10px;
+      grid-template-columns: 1fr 34px 1fr;
       border-bottom: 1px solid #DDD8CE;
       font-size: 12.5px;
       font-weight: 700;
       background: #FFFFFF;
-      align-items: center;
+      align-items: stretch;
     }
 
     .compare-row:last-child {
@@ -648,13 +705,58 @@
 
     .compare-row.aligned-row {
       background: var(--green-bg);
-      box-shadow: inset 4px 0 0 var(--green);
     }
 
     .compare-cell {
       display: flex;
       align-items: center;
       gap: 6px;
+      padding: 9px 9px;
+      line-height: 1.25;
+    }
+
+    .compare-vs-divider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Continuous Vertical Divider Line Down the Middle */
+    .compare-vs-divider::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5px;
+      background: #C9C2B6;
+      transform: translateX(-50%);
+    }
+
+    .compare-row.aligned-row .compare-vs-divider::before {
+      background: var(--green);
+    }
+
+    .vs-pill {
+      position: relative;
+      z-index: 1;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1.5px solid #C9C2B6;
+      border-radius: 999px;
+      padding: 1px 5px;
+      line-height: 1.2;
+    }
+
+    .compare-row.aligned-row .vs-pill {
+      background: var(--green);
+      color: #FFFFFF;
+      border-color: var(--green);
     }
 
     .mini-num {
@@ -662,6 +764,7 @@
       font-weight: 800;
       color: var(--purple);
       min-width: 18px;
+      flex-shrink: 0;
     }
 
     .compare-row.aligned-row .mini-num {
@@ -670,14 +773,15 @@
 
     .match-pill {
       margin-left: auto;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 800;
       text-transform: uppercase;
       background: var(--green);
       color: #FFFFFF;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 4px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Trash-Talk Shuffle Box */
@@ -934,13 +1038,13 @@
         <span class="timer-badge" id="timerBadge">25s</span>
       </div>
       <div class="topic-title" id="topicTitle"></div>
-      <div class="rank-hint">Tap or drag choices below into slots #1 (Best) to #5.</div>
+      <div class="rank-hint">Drag or tap choices below into slots #1 (Best) to #5.</div>
 
       <div class="slots-list" id="slotsList"></div>
 
       <div class="pool-section">
         <div class="pool-header">
-          <span class="pool-label">Choices (Tap or Drag)</span>
+          <span class="pool-label">Choices (Drag or Tap)</span>
           <button type="button" class="clear-all-btn hidden" id="clearAllBtn">Reset all</button>
         </div>
         <div class="choices-pool" id="choicesPool"></div>
@@ -1028,11 +1132,12 @@
       <!-- Custom Stamped Category Logo Badge -->
       <div class="badge-stage" id="badgeStage"></div>
 
-      <!-- Your Ranking vs Crowd Consensus (with Aligned Row Highlights) -->
+      <!-- Your Ranking vs Crowd Consensus (with Center Line & VS) -->
       <div class="compare-box">
         <div class="compare-head">
-          <span>Your Ranking</span>
-          <span>DGN Consensus</span>
+          <div class="compare-head-cell">Your Ranking</div>
+          <div class="compare-head-vs"><span>VS</span></div>
+          <div class="compare-head-cell">Full School (DGN)</div>
         </div>
         <div id="compareRows"></div>
       </div>
@@ -1085,6 +1190,7 @@
     let isLocked = false;
     let trashIndex = 0;
     let dragPayload = null;
+    let touchDragState = null;
 
     const loadingCard = document.getElementById('loadingCard');
     const loadingText = document.getElementById('loadingText');
@@ -1299,6 +1405,7 @@
 
     function selectTopicByDate(dateStr = '') {
       stopTimer();
+      cleanupTouchGhost();
       isLocked = false;
       archiveDrawer.classList.add('hidden');
 
@@ -1407,6 +1514,104 @@
       return slots.indexOf(null);
     }
 
+    function applyDropToSlot(slotIdx, payload) {
+      if (isLocked || !payload || slotIdx < 0 || slotIdx > 4) return;
+      if (payload.type === 'pool') {
+        slots[slotIdx] = payload.value;
+      } else if (payload.type === 'slot') {
+        const fromIdx = payload.fromIndex;
+        if (fromIdx === slotIdx) return;
+        const displaced = slots[slotIdx];
+        slots[slotIdx] = slots[fromIdx];
+        slots[fromIdx] = displaced;
+      }
+      selectedTargetSlot = slots.indexOf(null);
+      renderSlotsAndPool();
+    }
+
+    function cleanupTouchGhost() {
+      if (touchDragState && touchDragState.ghostEl) {
+        touchDragState.ghostEl.remove();
+      }
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      document.querySelectorAll('.being-dragged').forEach(el => el.classList.remove('being-dragged'));
+      touchDragState = null;
+    }
+
+    function attachTouchDrag(el, payload, onTapCallback) {
+      el.addEventListener('touchstart', (e) => {
+        if (isLocked || e.touches.length !== 1) return;
+        // Ignore direct taps on the remove X button so remove works cleanly
+        if (e.target.closest('.remove-btn')) return;
+
+        const touch = e.touches[0];
+        touchDragState = {
+          sourceEl: el,
+          payload,
+          startX: touch.clientX,
+          startY: touch.clientY,
+          isDragging: false,
+          ghostEl: null,
+          hoveredSlotIdx: null,
+          onTap: onTapCallback
+        };
+      }, { passive: true });
+    }
+
+    document.addEventListener('touchmove', (e) => {
+      if (!touchDragState || isLocked || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - touchDragState.startX;
+      const dy = touch.clientY - touchDragState.startY;
+
+      if (!touchDragState.isDragging && Math.hypot(dx, dy) > 8) {
+        touchDragState.isDragging = true;
+        touchDragState.sourceEl.classList.add('being-dragged');
+        const ghost = document.createElement('div');
+        ghost.className = 'touch-drag-ghost';
+        ghost.textContent = touchDragState.payload.value;
+        document.body.appendChild(ghost);
+        touchDragState.ghostEl = ghost;
+      }
+
+      if (touchDragState.isDragging) {
+        e.preventDefault();
+        touchDragState.ghostEl.style.left = `${touch.clientX}px`;
+        touchDragState.ghostEl.style.top = `${touch.clientY}px`;
+
+        const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+        const slotEl = targetEl ? targetEl.closest('.rank-slot') : null;
+
+        document.querySelectorAll('.rank-slot.drag-over').forEach(s => s.classList.remove('drag-over'));
+        if (slotEl) {
+          slotEl.classList.add('drag-over');
+          touchDragState.hoveredSlotIdx = Number(slotEl.dataset.slot);
+        } else {
+          touchDragState.hoveredSlotIdx = null;
+        }
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', (e) => {
+      if (!touchDragState) return;
+      const state = touchDragState;
+      cleanupTouchGhost();
+
+      if (state.isDragging) {
+        e.preventDefault();
+        if (state.hoveredSlotIdx !== null) {
+          applyDropToSlot(state.hoveredSlotIdx, state.payload);
+        }
+      } else if (typeof state.onTap === 'function') {
+        e.preventDefault();
+        state.onTap();
+      }
+    });
+
+    document.addEventListener('touchcancel', () => {
+      cleanupTouchGhost();
+    });
+
     function renderSlotsAndPool() {
       const slotsList = document.getElementById('slotsList');
       const choicesPool = document.getElementById('choicesPool');
@@ -1427,7 +1632,7 @@
           `;
         }
         const isTarget = idx === nextEmpty;
-        const hintLabel = idx === 0 ? 'Tap a choice below for #1 (Best)' : idx === 4 ? 'Tap a choice below for #5' : `Tap a choice below for #${idx + 1}`;
+        const hintLabel = idx === 0 ? 'Drag or tap a choice for #1 (Best)' : idx === 4 ? 'Drag or tap a choice for #5' : `Drag or tap a choice for #${idx + 1}`;
         return `
           <div class="rank-slot empty ${isTarget ? 'next-target' : ''}" data-slot="${idx}">
             <span class="slot-badge">${idx + 1}</span>
@@ -1438,7 +1643,7 @@
 
       const unplaced = allChoices.filter(item => !slots.includes(item));
       if (unplaced.length === 0) {
-        choicesPool.innerHTML = `<div class="pool-done-msg">✓ All 5 ranked! Tap any slot to remove or drag to swap.</div>`;
+        choicesPool.innerHTML = `<div class="pool-done-msg">✓ All 5 ranked! Drag slots to reorder or tap × to remove.</div>`;
       } else {
         choicesPool.innerHTML = unplaced.map(item => `
           <button type="button" class="choice-chip" draggable="true" data-choice="${escapeHtml(item)}">
@@ -1459,28 +1664,43 @@
         lockBtn.textContent = `Place ${5 - filledCount} More to Lock In`;
       }
 
+      // Bind Pool Chip Desktop Drag, Touch Drag, and Click
       choicesPool.querySelectorAll('.choice-chip').forEach(chip => {
         const choiceVal = chip.dataset.choice;
-
-        chip.addEventListener('click', () => {
+        const placeChipByTap = () => {
           if (isLocked) return;
           const targetIdx = getNextEmptySlotIndex();
           if (targetIdx === -1) return;
           slots[targetIdx] = choiceVal;
           selectedTargetSlot = slots.indexOf(null);
           renderSlotsAndPool();
-        });
+        };
 
-        chip.addEventListener('dragstart', () => {
+        chip.addEventListener('click', placeChipByTap);
+
+        chip.addEventListener('dragstart', (e) => {
           if (isLocked) return;
           dragPayload = { type: 'pool', value: choiceVal };
+          chip.classList.add('being-dragged');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+          }
         });
+
+        chip.addEventListener('dragend', () => {
+          chip.classList.remove('being-dragged');
+          document.querySelectorAll('.drag-over').forEach(s => s.classList.remove('drag-over'));
+        });
+
+        attachTouchDrag(chip, { type: 'pool', value: choiceVal }, placeChipByTap);
       });
 
+      // Bind Slot Desktop Drag/Drop, Touch Drag/Tap, and Remove
       slotsList.querySelectorAll('.rank-slot').forEach(slotEl => {
         const slotIdx = Number(slotEl.dataset.slot);
 
-        slotEl.addEventListener('click', () => {
+        const handleSlotTap = () => {
           if (isLocked) return;
           if (slots[slotIdx] !== null) {
             slots[slotIdx] = null;
@@ -1490,40 +1710,61 @@
             selectedTargetSlot = slotIdx;
             renderSlotsAndPool();
           }
-        });
+        };
+
+        slotEl.addEventListener('click', handleSlotTap);
 
         if (slots[slotIdx] !== null) {
-          slotEl.addEventListener('dragstart', () => {
+          const payload = { type: 'slot', fromIndex: slotIdx, value: slots[slotIdx] };
+
+          slotEl.addEventListener('dragstart', (e) => {
             if (isLocked) return;
-            dragPayload = { type: 'slot', fromIndex: slotIdx, value: slots[slotIdx] };
+            dragPayload = payload;
+            slotEl.classList.add('being-dragged');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', JSON.stringify(payload));
+            }
           });
+
+          slotEl.addEventListener('dragend', () => {
+            slotEl.classList.remove('being-dragged');
+            document.querySelectorAll('.drag-over').forEach(s => s.classList.remove('drag-over'));
+          });
+
+          attachTouchDrag(slotEl, payload, handleSlotTap);
         }
 
-        slotEl.addEventListener('dragover', (e) => {
+        slotEl.addEventListener('dragenter', (e) => {
           e.preventDefault();
           slotEl.classList.add('drag-over');
         });
 
-        slotEl.addEventListener('dragleave', () => {
-          slotEl.classList.remove('drag-over');
+        slotEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          slotEl.classList.add('drag-over');
+        });
+
+        slotEl.addEventListener('dragleave', (e) => {
+          if (!slotEl.contains(e.relatedTarget)) {
+            slotEl.classList.remove('drag-over');
+          }
         });
 
         slotEl.addEventListener('drop', (e) => {
           e.preventDefault();
           slotEl.classList.remove('drag-over');
-          if (isLocked || !dragPayload) return;
+          if (isLocked) return;
 
-          if (dragPayload.type === 'pool') {
-            slots[slotIdx] = dragPayload.value;
-          } else if (dragPayload.type === 'slot') {
-            const fromIdx = dragPayload.fromIndex;
-            const displaced = slots[slotIdx];
-            slots[slotIdx] = slots[fromIdx];
-            slots[fromIdx] = displaced;
+          let payload = dragPayload;
+          if (!payload && e.dataTransfer) {
+            try {
+              payload = JSON.parse(e.dataTransfer.getData('text/plain'));
+            } catch (err) {}
           }
           dragPayload = null;
-          selectedTargetSlot = slots.indexOf(null);
-          renderSlotsAndPool();
+          applyDropToSlot(slotIdx, payload);
         });
       });
     }
@@ -1594,6 +1835,7 @@
       if (isLocked) return;
       isLocked = true;
       stopTimer();
+      cleanupTouchGhost();
 
       const remaining = allChoices.filter(c => !slots.includes(c));
       const completedRanking = slots.map(s => s || remaining.shift());
@@ -1718,10 +1960,13 @@
               <span class="mini-num">#${idx + 1}</span>
               <span>${escapeHtml(myItem)}</span>
             </div>
+            <div class="compare-vs-divider">
+              <span class="vs-pill">vs</span>
+            </div>
             <div class="compare-cell">
               <span class="mini-num">#${idx + 1}</span>
               <span>${escapeHtml(crowdItem)}</span>
-              ${isAligned ? '<span class="match-pill">✓ Match</span>' : ''}
+              ${isAligned ? '<span class="match-pill">✓</span>' : ''}
             </div>
           </div>
         `;
