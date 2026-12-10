@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DGNCurve.com — See where you land on the DGN Curve.</title>
-  <meta name="description" content="See where you land on the DGN Curve." />
+  <meta name="description" content="Five picks. 25 seconds. See where you land on the DGN Curve." />
   <link rel="canonical" href="https://dgncurve.com/" />
 
   <!-- Open Graph / iMessage & SMS Link Preview -->
@@ -159,6 +159,43 @@
       box-shadow: 4px 4px 0 var(--border);
       position: relative;
       overflow: hidden;
+    }
+
+    /* Intro / Start Screen Card */
+    .intro-card {
+      text-align: center;
+      padding: 28px 20px 24px;
+    }
+
+    .intro-date-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple);
+      background: var(--purple-q1);
+      border: 1.5px solid var(--purple);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+
+    .intro-topic {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .intro-sub {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.4;
+      max-width: 340px;
+      margin: 0 auto 22px;
     }
 
     .timer-track {
@@ -722,7 +759,6 @@
       justify-content: center;
     }
 
-    /* Continuous Vertical Divider Line Down the Middle */
     .compare-vs-divider::before {
       content: '';
       position: absolute;
@@ -1022,12 +1058,19 @@
         </svg>
         <div class="logo-wordmark">DGN Curve</div>
       </a>
-      <div class="tagline">Five picks. 25 seconds. See where you land on the DGN Curve.</div>
     </header>
 
     <!-- Loading Card -->
     <div class="card" id="loadingCard">
       <div class="loading-state" id="loadingText">Loading today's ranking...</div>
+    </div>
+
+    <!-- Intro / Start Screen Card (Alright, Rank These style) -->
+    <div class="card intro-card hidden" id="introCard">
+      <div class="intro-date-pill" id="introDatePill">TODAY • 2026-12-10</div>
+      <h1 class="intro-topic" id="introTopicTitle"></h1>
+      <p class="intro-sub">Five picks. 25 seconds. See where you land on the DGN Curve.</p>
+      <button type="button" class="btn" id="startPlayBtn">Play Today's Topic</button>
     </div>
 
     <!-- Active Ranking Card -->
@@ -1194,6 +1237,7 @@
 
     const loadingCard = document.getElementById('loadingCard');
     const loadingText = document.getElementById('loadingText');
+    const introCard = document.getElementById('introCard');
     const playCard = document.getElementById('playCard');
     const scoreCard = document.getElementById('scoreCard');
     const timerFill = document.getElementById('timerFill');
@@ -1213,6 +1257,18 @@
       }).formatToParts(new Date());
       const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
       return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    function formatFriendlyDate(isoStr) {
+      const [y, m, d] = String(isoStr || '').split('-').map(Number);
+      if (!y || !m || !d) return isoStr;
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
     }
 
     function getTierMeta(score) {
@@ -1347,7 +1403,7 @@
           if (cachedData.all_topics && cachedData.all_topics.length > 0) {
             allTopics = cachedData.all_topics;
             serverToday = cachedData.today || todayKey;
-            selectTopicByDate('');
+            showIntroForDate('');
             renderedFromCache = true;
           }
         }
@@ -1387,7 +1443,7 @@
           } catch (e) {}
 
           if (!renderedFromCache) {
-            selectTopicByDate('');
+            showIntroForDate('');
           } else {
             updateBottomArchiveControls();
           }
@@ -1403,7 +1459,7 @@
       }
     }
 
-    function selectTopicByDate(dateStr = '') {
+    function showIntroForDate(dateStr = '') {
       stopTimer();
       cleanupTouchGhost();
       isLocked = false;
@@ -1420,6 +1476,41 @@
       selectedTargetSlot = 0;
 
       loadingCard.classList.add('hidden');
+      playCard.classList.add('hidden');
+      scoreCard.classList.add('hidden');
+      introCard.classList.remove('hidden');
+
+      const isToday = currentTopic.publish_date === serverToday;
+      const friendlyDate = formatFriendlyDate(currentTopic.publish_date);
+
+      document.getElementById('introDatePill').textContent = isToday
+        ? `TODAY • ${friendlyDate}`
+        : `ARCHIVE • ${friendlyDate}`;
+
+      document.getElementById('introTopicTitle').textContent = currentTopic.category_title;
+      document.getElementById('startPlayBtn').textContent = isToday
+        ? "Play Today's Topic"
+        : 'Play This Topic';
+
+      updateBottomArchiveControls();
+    }
+
+    document.getElementById('startPlayBtn').addEventListener('click', () => {
+      if (!currentTopic) return;
+      startActiveRound();
+    });
+
+    function startActiveRound() {
+      stopTimer();
+      cleanupTouchGhost();
+      isLocked = false;
+      archiveDrawer.classList.add('hidden');
+
+      slots = [null, null, null, null, null];
+      selectedTargetSlot = 0;
+
+      loadingCard.classList.add('hidden');
+      introCard.classList.add('hidden');
       scoreCard.classList.add('hidden');
       playCard.classList.remove('hidden');
 
@@ -1430,7 +1521,6 @@
 
       document.getElementById('topicTitle').textContent = currentTopic.category_title;
 
-      updateBottomArchiveControls();
       renderSlotsAndPool();
       startTimer();
     }
@@ -1450,15 +1540,15 @@
       if (currentIdx === 0 && allTopics.length > 1) {
         yesterdayBtn.disabled = false;
         yesterdayBtn.textContent = "← Rank Yesterday's Topic";
-        yesterdayBtn.onclick = () => selectTopicByDate(allTopics[1].publish_date);
+        yesterdayBtn.onclick = () => showIntroForDate(allTopics[1].publish_date);
       } else if (nextOlderTopic) {
         yesterdayBtn.disabled = false;
         yesterdayBtn.textContent = `← Older (${nextOlderTopic.publish_date})`;
-        yesterdayBtn.onclick = () => selectTopicByDate(nextOlderTopic.publish_date);
+        yesterdayBtn.onclick = () => showIntroForDate(nextOlderTopic.publish_date);
       } else {
         yesterdayBtn.disabled = false;
         yesterdayBtn.textContent = "← Back to Today's Topic";
-        yesterdayBtn.onclick = () => selectTopicByDate(allTopics[0].publish_date);
+        yesterdayBtn.onclick = () => showIntroForDate(allTopics[0].publish_date);
       }
     }
 
@@ -1502,7 +1592,7 @@
 
       listContainer.querySelectorAll('.archive-row-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          selectTopicByDate(btn.dataset.date);
+          showIntroForDate(btn.dataset.date);
         });
       });
     }
@@ -1541,7 +1631,6 @@
     function attachTouchDrag(el, payload, onTapCallback) {
       el.addEventListener('touchstart', (e) => {
         if (isLocked || e.touches.length !== 1) return;
-        // Ignore direct taps on the remove X button so remove works cleanly
         if (e.target.closest('.remove-btn')) return;
 
         const touch = e.touches[0];
@@ -1664,7 +1753,6 @@
         lockBtn.textContent = `Place ${5 - filledCount} More to Lock In`;
       }
 
-      // Bind Pool Chip Desktop Drag, Touch Drag, and Click
       choicesPool.querySelectorAll('.choice-chip').forEach(chip => {
         const choiceVal = chip.dataset.choice;
         const placeChipByTap = () => {
@@ -1696,7 +1784,6 @@
         attachTouchDrag(chip, { type: 'pool', value: choiceVal }, placeChipByTap);
       });
 
-      // Bind Slot Desktop Drag/Drop, Touch Drag/Tap, and Remove
       slotsList.querySelectorAll('.rank-slot').forEach(slotEl => {
         const slotIdx = Number(slotEl.dataset.slot);
 
@@ -1909,6 +1996,7 @@
     }
 
     function showScoreScreen(pct, userOrder, crowdOrder, timedOut, elapsedSeconds) {
+      introCard.classList.add('hidden');
       playCard.classList.add('hidden');
       scoreCard.classList.remove('hidden');
 
