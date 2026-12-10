@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DGN Curve — Daily Ranking</title>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpath id='b' d='M4 50 C18 50 24 14 32 14 C40 14 46 50 60 50 Z'/%3E%3CclipPath id='c'%3E%3Cuse href='%23b'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23F7F4ED'/%3E%3Cuse href='%23b' fill='%234B2E83'/%3E%3Cg clip-path='url(%23c)' stroke='%23F7F4ED' stroke-width='2.2'%3E%3Cline x1='21' y1='0' x2='21' y2='64'/%3E%3Cline x1='32' y1='0' x2='32' y2='64'/%3E%3Cline x1='43' y1='0' x2='43' y2='64'/%3E%3C/g%3E%3Cuse href='%23b' fill='none' stroke='%234B2E83' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,7 +75,6 @@
       align-items: center;
     }
 
-    /* Header & Archive Bar */
     header {
       text-align: center;
       margin-bottom: 16px;
@@ -148,7 +149,6 @@
       cursor: pointer;
     }
 
-    /* Main Card */
     .card {
       width: 100%;
       background: var(--card);
@@ -220,7 +220,7 @@
       font-weight: 800;
       line-height: 1.22;
       color: var(--ink);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .rank-hint {
@@ -230,44 +230,57 @@
       margin-bottom: 14px;
     }
 
-    /* Sortable 5-Item List */
-    .rank-list {
-      list-style: none;
+    .slots-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
-    .rank-item {
+    .rank-slot {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--bg);
-      border: 2px solid var(--border);
+      min-height: 48px;
       border-radius: 8px;
-      padding: 10px 10px;
-      cursor: grab;
+      padding: 8px 10px;
+      transition: all 0.14s ease;
       user-select: none;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
     }
 
-    .rank-item:active {
+    .rank-slot.empty {
+      background: #FAF8F4;
+      border: 2px dashed #B8B1A6;
+      cursor: pointer;
+    }
+
+    .rank-slot.empty.next-target {
+      border-color: var(--purple);
+      background: var(--purple-q1);
+    }
+
+    .rank-slot.empty.drag-over,
+    .rank-slot.filled.drag-over {
+      border-color: var(--purple);
+      background: var(--purple-light);
+      transform: scale(1.01);
+    }
+
+    .rank-slot.filled {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      cursor: grab;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .rank-slot.filled:active {
       cursor: grabbing;
     }
 
-    .rank-item.dragging {
-      opacity: 0.55;
-      background: var(--purple-light);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
-    }
-
-    .rank-num {
+    .slot-badge {
       width: 26px;
       height: 26px;
       border-radius: 6px;
-      background: var(--purple);
-      color: #FFFFFF;
       font-size: 13px;
       font-weight: 800;
       display: flex;
@@ -276,7 +289,34 @@
       flex-shrink: 0;
     }
 
-    .rank-text {
+    .rank-slot.empty .slot-badge {
+      background: #E5DFD5;
+      color: var(--muted);
+    }
+
+    .rank-slot.empty.next-target .slot-badge {
+      background: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .rank-slot.filled .slot-badge {
+      background: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .slot-placeholder {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      color: #8A8379;
+    }
+
+    .rank-slot.empty.next-target .slot-placeholder {
+      color: var(--purple);
+      font-weight: 700;
+    }
+
+    .slot-value {
       flex: 1;
       font-size: 15px;
       font-weight: 700;
@@ -284,34 +324,111 @@
       line-height: 1.25;
     }
 
-    .move-controls {
-      display: flex;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .move-btn {
-      width: 28px;
-      height: 28px;
+    .remove-btn {
+      width: 26px;
+      height: 26px;
       border: 1.5px solid var(--border);
       border-radius: 5px;
       background: #FFFFFF;
-      color: var(--ink);
-      font-size: 13px;
+      color: var(--muted);
+      font-size: 15px;
       font-weight: 800;
+      line-height: 1;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    .move-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
+    .remove-btn:hover {
+      color: var(--red);
+      border-color: var(--red);
+      background: #FEE4E2;
     }
 
-    .move-btn:not(:disabled):active {
-      background: var(--purple-light);
+    .pool-section {
+      border-top: 1.5px solid #E2DDD3;
+      padding-top: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .pool-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .clear-all-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--purple);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .clear-all-btn.hidden {
+      display: none;
+    }
+
+    .choices-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .choice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border);
+      transition: transform 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+
+    .choice-chip:hover {
+      background: var(--purple-q1);
+      border-color: var(--purple);
+    }
+
+    .choice-chip:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .choice-chip .plus-icon {
+      color: var(--purple);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .pool-done-msg {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green);
+      padding: 8px 0;
     }
 
     .btn {
@@ -326,28 +443,20 @@
       border-radius: 8px;
       cursor: pointer;
       box-shadow: 3px 3px 0 var(--border);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0 var(--border);
     }
 
     .btn:disabled {
-      opacity: 0.6;
+      opacity: 0.45;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
-    .btn-secondary {
-      background: #FFFFFF;
-      color: var(--purple);
-      font-size: 13.5px;
-      padding: 10px 12px;
-      box-shadow: 2px 2px 0 var(--border);
-    }
-
-    /* Score Screen & 4-Section Gradient Bell Curve */
     .score-header {
       text-align: center;
       margin-bottom: 12px;
@@ -452,7 +561,6 @@
       100% { opacity: 1; transform: scale(1) rotate(-1.5deg); }
     }
 
-    /* Comparison Table: Your Rank vs Crowd Consensus */
     .compare-box {
       border: 1.5px solid var(--border);
       border-radius: 8px;
@@ -502,7 +610,6 @@
       min-width: 16px;
     }
 
-    /* Group Chat Trash-Talk Shuffler Box */
     .trash-talk-box {
       border: 2px dashed var(--purple);
       border-radius: 8px;
@@ -603,7 +710,7 @@
         </svg>
         <div class="logo-wordmark">DGN Curve</div>
       </a>
-      <div class="tagline">Rank the 5 before the clock hits zero.</div>
+      <div class="tagline">Fill all 5 slots before the clock hits zero.</div>
     </header>
 
     <!-- Past Days Archive Selector -->
@@ -625,11 +732,19 @@
         <span class="timer-badge" id="timerBadge">25s</span>
       </div>
       <div class="topic-title" id="topicTitle"></div>
-      <div class="rank-hint">Drag or tap arrows to rank #1 (Best) down to #5.</div>
+      <div class="rank-hint">Tap or drag choices below into slots #1 (Best) to #5.</div>
 
-      <ul class="rank-list" id="rankList"></ul>
+      <div class="slots-list" id="slotsList"></div>
 
-      <button type="button" class="btn" id="lockBtn">Lock In My Ranking</button>
+      <div class="pool-section">
+        <div class="pool-header">
+          <span class="pool-label">Choices (Tap or Drag)</span>
+          <button type="button" class="clear-all-btn hidden" id="clearAllBtn">Reset all</button>
+        </div>
+        <div class="choices-pool" id="choicesPool"></div>
+      </div>
+
+      <button type="button" class="btn" id="lockBtn" disabled>Fill All 5 Slots to Lock In</button>
     </div>
 
     <!-- Score & Bell Curve Card -->
@@ -644,40 +759,30 @@
           <defs>
             <path id="bellArc" d="M 16 136 C 85 136, 122 22, 180 22 C 238 22, 275 136, 344 136" />
             <path id="bellFillPath" d="M 16 136 C 85 136, 122 22, 180 22 C 238 22, 275 136, 344 136 Z" />
-            <!-- Clip to the Bell Curve Shape -->
             <clipPath id="bellClip">
               <use href="#bellFillPath" />
             </clipPath>
-            <!-- Dynamic Progress Reveal Clip (sweeps left-to-right with the marker) -->
             <clipPath id="progressRevealClip">
               <rect id="progressRevealRect" x="16" y="0" width="0" height="155" />
             </clipPath>
           </defs>
 
-          <!-- Stepped 4-Section Purple Gradient Fill (Light Left -> Dark Purple Right) -->
           <g clip-path="url(#bellClip)">
             <g clip-path="url(#progressRevealClip)">
-              <!-- Q1: Unexcused Absence (x=16 to 98, width=82) - Very Light Purple -->
               <rect x="16" y="0" width="82" height="150" fill="#F3EEFA" />
-              <!-- Q2: Test Retaker (x=98 to 180, width=82) - Soft Lavender -->
               <rect x="98" y="0" width="82" height="150" fill="#D8C9EE" />
-              <!-- Q3: Honor Roll (x=180 to 262, width=82) - Medium Purple -->
               <rect x="180" y="0" width="82" height="150" fill="#9575CD" />
-              <!-- Q4: Valedictorian (x=262 to 344, width=82) - Deep DGN Purple -->
               <rect x="262" y="0" width="82" height="150" fill="#4B2E83" />
             </g>
 
-            <!-- 3 Permanent Evenly-Spaced Vertical Section Dividers (Always Visible) -->
             <line x1="98" y1="0" x2="98" y2="150" stroke="#4B2E83" stroke-width="2" />
             <line x1="180" y1="0" x2="180" y2="150" stroke="#4B2E83" stroke-width="2" />
             <line x1="262" y1="0" x2="262" y2="150" stroke="#4B2E83" stroke-width="2" />
           </g>
 
-          <!-- Outlined Bell Curve & Baseline -->
           <line x1="12" y1="136" x2="348" y2="136" stroke="#4B2E83" stroke-width="3.5" stroke-linecap="round" />
           <use href="#bellArc" fill="none" stroke="#4B2E83" stroke-width="4" stroke-linecap="round" />
 
-          <!-- Animated Marker + Score Callout -->
           <g id="curveMarker" transform="translate(16, 136)">
             <circle cx="0" cy="0" r="8" fill="#4B2E83" stroke="#FFFFFF" stroke-width="2.5" />
             <g transform="translate(0, -28)">
@@ -712,7 +817,6 @@
         <span class="stamp" id="tierStamp">★ VALEDICTORIAN ★</span>
       </div>
 
-      <!-- Your Ranking vs Crowd Consensus -->
       <div class="compare-box">
         <div class="compare-head">
           <span>Your Ranking</span>
@@ -721,7 +825,6 @@
         <div id="compareRows"></div>
       </div>
 
-      <!-- Trash-Talk Shuffle Box -->
       <div class="trash-talk-box">
         <div class="trash-top">
           <span class="trash-label">Group Chat Trash Talk</span>
@@ -740,15 +843,18 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzS9n68K6S4A8yguYW4kolik0IpovFEW_39ZgykUmroQ6ji4tWo248XTM66bx38PO2x/exec';
     const QUESTION_TIME_LIMIT = 25;
+    const CACHE_KEY_PREFIX = 'dgn_curve2_cache_';
 
     let currentTopic = null;
-    let currentItems = [];
+    let allChoices = [];
+    let slots = [null, null, null, null, null];
+    let selectedTargetSlot = 0;
     let archiveList = [];
     let timeRemaining = QUESTION_TIME_LIMIT;
     let timerInterval = null;
     let isLocked = false;
     let trashIndex = 0;
-    let lastScorePayload = null;
+    let dragPayload = null;
 
     const loadingCard = document.getElementById('loadingCard');
     const playCard = document.getElementById('playCard');
@@ -758,6 +864,17 @@
     const archiveBar = document.getElementById('archiveBar');
     const archiveSelect = document.getElementById('archiveSelect');
     const celebrationLayer = document.getElementById('celebrationLayer');
+
+    function getCentralToday() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Chicago',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      return `${map.year}-${map.month}-${map.day}`;
+    }
 
     function getTierFromScore(score) {
       if (score >= 90) return 'Valedictorian';
@@ -802,32 +919,66 @@
       setTimeout(() => { celebrationLayer.innerHTML = ''; }, 3200);
     }
 
+    function applyTopicData(data) {
+      if (!data || !data.topic || !data.topic.items || data.topic.items.length === 0) {
+        loadingCard.innerHTML = '<div class="loading-state">No active topics found in your sheet yet.</div>';
+        return;
+      }
+
+      currentTopic = data.topic;
+      allChoices = [...data.topic.items];
+      slots = [null, null, null, null, null];
+      selectedTargetSlot = 0;
+      archiveList = data.archive || [];
+
+      renderArchiveDropdown(currentTopic.publish_date, data.today);
+      renderPlayCard(data.today);
+    }
+
     async function loadTopic(dateStr = '') {
       stopTimer();
       isLocked = false;
       scoreCard.classList.add('hidden');
-      playCard.classList.add('hidden');
-      loadingCard.classList.remove('hidden');
-      loadingCard.innerHTML = '<div class="loading-state">Loading ranking...</div>';
+
+      const todayKey = getCentralToday();
+      const cacheKey = `${CACHE_KEY_PREFIX}${todayKey}_${dateStr || 'latest'}`;
+      let renderedFromCache = false;
+
+      try {
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const cachedData = JSON.parse(cachedRaw);
+          applyTopicData(cachedData);
+          renderedFromCache = true;
+        }
+      } catch (e) {}
+
+      if (!renderedFromCache) {
+        playCard.classList.add('hidden');
+        loadingCard.classList.remove('hidden');
+        loadingCard.innerHTML = '<div class="loading-state">Loading today\'s ranking...</div>';
+      }
 
       try {
         const url = dateStr ? `${API_URL}?date=${encodeURIComponent(dateStr)}` : API_URL;
         const res = await fetch(url, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
 
-        if (!data.topic || !data.topic.items || data.topic.items.length === 0) {
-          loadingCard.innerHTML = '<div class="loading-state">No active topics found in your sheet yet.</div>';
-          return;
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch (e) {}
+
+        // Only re-render if we didn't already render from cache, or if the topic changed
+        if (!renderedFromCache || !currentTopic || data.topic?.topic_id !== currentTopic.topic_id) {
+          applyTopicData(data);
+        } else {
+          archiveList = data.archive || [];
+          renderArchiveDropdown(currentTopic.publish_date, data.today);
         }
-
-        currentTopic = data.topic;
-        currentItems = [...data.topic.items];
-        archiveList = data.archive || [];
-
-        renderArchiveDropdown(currentTopic.publish_date, data.today);
-        renderPlayCard(data.today);
       } catch (err) {
-        loadingCard.innerHTML = `<div class="loading-state">Could not connect to DGN Curve server.<br><small style="font-weight:500;color:#5A5650;">(${err.message})</small></div>`;
+        if (!renderedFromCache) {
+          loadingCard.innerHTML = `<div class="loading-state">Could not connect to DGN Curve server.<br><small style="font-weight:500;color:#5A5650;">(${err.message})</small></div>`;
+        }
       }
     }
 
@@ -848,6 +999,13 @@
       loadTopic(e.target.value);
     });
 
+    function getNextEmptySlotIndex() {
+      if (selectedTargetSlot !== null && slots[selectedTargetSlot] === null) {
+        return selectedTargetSlot;
+      }
+      return slots.indexOf(null);
+    }
+
     function renderPlayCard(todayStr) {
       loadingCard.classList.add('hidden');
       scoreCard.classList.add('hidden');
@@ -859,66 +1017,141 @@
           : `ARCHIVE • ${currentTopic.publish_date}`;
 
       document.getElementById('topicTitle').textContent = currentTopic.category_title;
-      document.getElementById('lockBtn').disabled = false;
-      document.getElementById('lockBtn').textContent = 'Lock In My Ranking';
 
-      renderSortableList();
+      renderSlotsAndPool();
       startTimer();
     }
 
-    function renderSortableList() {
-      const listEl = document.getElementById('rankList');
-      listEl.innerHTML = currentItems.map((item, idx) => `
-        <li class="rank-item" draggable="true" data-index="${idx}">
-          <span class="rank-num">${idx + 1}</span>
-          <span class="rank-text">${escapeHtml(item)}</span>
-          <div class="move-controls">
-            <button type="button" class="move-btn" data-dir="-1" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
-            <button type="button" class="move-btn" data-dir="1" data-idx="${idx}" ${idx === currentItems.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
-          </div>
-        </li>
-      `).join('');
+    function renderSlotsAndPool() {
+      const slotsList = document.getElementById('slotsList');
+      const choicesPool = document.getElementById('choicesPool');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const lockBtn = document.getElementById('lockBtn');
 
-      // Arrow buttons
-      listEl.querySelectorAll('.move-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
+      const nextEmpty = getNextEmptySlotIndex();
+      const filledCount = slots.filter(Boolean).length;
+
+      slotsList.innerHTML = slots.map((val, idx) => {
+        if (val) {
+          return `
+            <div class="rank-slot filled" draggable="true" data-slot="${idx}">
+              <span class="slot-badge">${idx + 1}</span>
+              <span class="slot-value">${escapeHtml(val)}</span>
+              <button type="button" class="remove-btn" data-remove="${idx}" aria-label="Remove ${escapeHtml(val)}">×</button>
+            </div>
+          `;
+        }
+        const isTarget = idx === nextEmpty;
+        const hintLabel = idx === 0 ? 'Tap a choice below for #1 (Best)' : idx === 4 ? 'Tap a choice below for #5' : `Tap a choice below for #${idx + 1}`;
+        return `
+          <div class="rank-slot empty ${isTarget ? 'next-target' : ''}" data-slot="${idx}">
+            <span class="slot-badge">${idx + 1}</span>
+            <span class="slot-placeholder">${hintLabel}</span>
+          </div>
+        `;
+      }).join('');
+
+      const unplaced = allChoices.filter(item => !slots.includes(item));
+      if (unplaced.length === 0) {
+        choicesPool.innerHTML = `<div class="pool-done-msg">✓ All 5 ranked! Tap any slot to remove or drag to swap.</div>`;
+      } else {
+        choicesPool.innerHTML = unplaced.map(item => `
+          <button type="button" class="choice-chip" draggable="true" data-choice="${escapeHtml(item)}">
+            <span class="plus-icon">+</span>
+            <span>${escapeHtml(item)}</span>
+          </button>
+        `).join('');
+      }
+
+      if (filledCount > 0) {
+        clearAllBtn.classList.remove('hidden');
+      } else {
+        clearAllBtn.classList.add('hidden');
+      }
+
+      if (filledCount === 5) {
+        lockBtn.disabled = false;
+        lockBtn.textContent = 'Lock In My Ranking';
+      } else {
+        lockBtn.disabled = true;
+        lockBtn.textContent = `Place ${5 - filledCount} More to Lock In`;
+      }
+
+      choicesPool.querySelectorAll('.choice-chip').forEach(chip => {
+        const choiceVal = chip.dataset.choice;
+
+        chip.addEventListener('click', () => {
           if (isLocked) return;
-          const idx = Number(btn.dataset.idx);
-          const dir = Number(btn.dataset.dir);
-          const swapIdx = idx + dir;
-          if (swapIdx < 0 || swapIdx >= currentItems.length) return;
-          [currentItems[idx], currentItems[swapIdx]] = [currentItems[swapIdx], currentItems[idx]];
-          renderSortableList();
+          const targetIdx = getNextEmptySlotIndex();
+          if (targetIdx === -1) return;
+          slots[targetIdx] = choiceVal;
+          selectedTargetSlot = slots.indexOf(null);
+          renderSlotsAndPool();
+        });
+
+        chip.addEventListener('dragstart', () => {
+          if (isLocked) return;
+          dragPayload = { type: 'pool', value: choiceVal };
         });
       });
 
-      // Drag-and-drop
-      let dragSrcIndex = null;
-      listEl.querySelectorAll('.rank-item').forEach(li => {
-        li.addEventListener('dragstart', () => {
+      slotsList.querySelectorAll('.rank-slot').forEach(slotEl => {
+        const slotIdx = Number(slotEl.dataset.slot);
+
+        slotEl.addEventListener('click', () => {
           if (isLocked) return;
-          dragSrcIndex = Number(li.dataset.index);
-          li.classList.add('dragging');
-        });
-        li.addEventListener('dragend', () => {
-          li.classList.remove('dragging');
-        });
-        li.addEventListener('dragover', (e) => {
-          e.preventDefault();
-        });
-        li.addEventListener('drop', (e) => {
-          e.preventDefault();
-          if (isLocked || dragSrcIndex === null) return;
-          const targetIndex = Number(li.dataset.index);
-          if (dragSrcIndex !== targetIndex) {
-            const moved = currentItems.splice(dragSrcIndex, 1)[0];
-            currentItems.splice(targetIndex, 0, moved);
-            renderSortableList();
+          if (slots[slotIdx] !== null) {
+            slots[slotIdx] = null;
+            selectedTargetSlot = slotIdx;
+            renderSlotsAndPool();
+          } else {
+            selectedTargetSlot = slotIdx;
+            renderSlotsAndPool();
           }
+        });
+
+        if (slots[slotIdx] !== null) {
+          slotEl.addEventListener('dragstart', () => {
+            if (isLocked) return;
+            dragPayload = { type: 'slot', fromIndex: slotIdx, value: slots[slotIdx] };
+          });
+        }
+
+        slotEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          slotEl.classList.add('drag-over');
+        });
+
+        slotEl.addEventListener('dragleave', () => {
+          slotEl.classList.remove('drag-over');
+        });
+
+        slotEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          slotEl.classList.remove('drag-over');
+          if (isLocked || !dragPayload) return;
+
+          if (dragPayload.type === 'pool') {
+            slots[slotIdx] = dragPayload.value;
+          } else if (dragPayload.type === 'slot') {
+            const fromIdx = dragPayload.fromIndex;
+            const displaced = slots[slotIdx];
+            slots[slotIdx] = slots[fromIdx];
+            slots[fromIdx] = displaced;
+          }
+          dragPayload = null;
+          selectedTargetSlot = slots.indexOf(null);
+          renderSlotsAndPool();
         });
       });
     }
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (isLocked) return;
+      slots = [null, null, null, null, null];
+      selectedTargetSlot = 0;
+      renderSlotsAndPool();
+    });
 
     function stopTimer() {
       if (timerInterval) {
@@ -967,13 +1200,18 @@
     }
 
     document.getElementById('lockBtn').addEventListener('click', () => {
-      if (!isLocked) submitRanking(false);
+      if (!isLocked && slots.filter(Boolean).length === 5) {
+        submitRanking(false);
+      }
     });
 
     async function submitRanking(timedOut) {
       if (isLocked) return;
       isLocked = true;
       stopTimer();
+
+      const remaining = allChoices.filter(c => !slots.includes(c));
+      const completedRanking = slots.map(s => s || remaining.shift());
 
       const lockBtn = document.getElementById('lockBtn');
       lockBtn.disabled = true;
@@ -988,7 +1226,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             topic_id: currentTopic.topic_id,
-            ranking: currentItems,
+            ranking: completedRanking,
             time_seconds: elapsedSeconds
           })
         });
@@ -996,21 +1234,21 @@
         const finalPct = timedOut ? 0 : Number(data.alignment_pct || 0);
         const crowdOrder = Array.isArray(data.crowd_order) && data.crowd_order.length === 5
           ? data.crowd_order
-          : [...currentItems];
+          : [...completedRanking];
 
-        showScoreScreen(finalPct, crowdOrder, timedOut, elapsedSeconds);
+        showScoreScreen(finalPct, completedRanking, crowdOrder, timedOut, elapsedSeconds);
       } catch (err) {
         const fallbackPct = timedOut ? 0 : 82;
-        showScoreScreen(fallbackPct, [...currentItems], timedOut, elapsedSeconds);
+        showScoreScreen(fallbackPct, completedRanking, [...completedRanking], timedOut, elapsedSeconds);
       }
     }
 
     function buildTrashTalkLines(pct, tier, topPick, bottomPick, timedOut) {
       if (timedOut) {
         return [
-          `The 25-second bell rang before I could even lock in "${topPick}" at #1. Unexcused Absence.`,
+          `The 25-second bell rang before I could fill all 5 slots. Unexcused Absence (0%).`,
           `Clocked out on today's DGN Curve (0%). Clearly I needed an extra passing period.`,
-          `Got hit with a tardy slip on today's DGN Curve—couldn't rank "${topPick}" in time.`
+          `Got hit with a tardy slip on today's DGN Curve—couldn't finish ranking in 25 seconds.`
         ];
       }
       if (pct >= 90) {
@@ -1041,7 +1279,7 @@
       ];
     }
 
-    function showScoreScreen(pct, crowdOrder, timedOut, elapsedSeconds) {
+    function showScoreScreen(pct, userOrder, crowdOrder, timedOut, elapsedSeconds) {
       playCard.classList.add('hidden');
       scoreCard.classList.remove('hidden');
 
@@ -1068,7 +1306,6 @@
         stampEl.classList.add('valedictorian-stamp');
       }
 
-      // Highlight active tier label
       ['col-unexcused', 'col-retaker', 'col-honor', 'col-valedictorian'].forEach(id => {
         document.getElementById(id).classList.remove('highlighted');
       });
@@ -1077,17 +1314,15 @@
       else if (pct <= 89) document.getElementById('col-honor').classList.add('highlighted');
       else document.getElementById('col-valedictorian').classList.add('highlighted');
 
-      // Render comparison table
       const compareRows = document.getElementById('compareRows');
-      compareRows.innerHTML = currentItems.map((myItem, idx) => `
+      compareRows.innerHTML = userOrder.map((myItem, idx) => `
         <div class="compare-row">
           <div class="compare-cell"><span class="mini-num">#${idx + 1}</span><span>${escapeHtml(myItem)}</span></div>
           <div class="compare-cell"><span class="mini-num">#${idx + 1}</span><span>${escapeHtml(crowdOrder[idx] || '')}</span></div>
         </div>
       `).join('');
 
-      // Setup trash talk shuffler
-      const lines = buildTrashTalkLines(pct, tier, currentItems[0], currentItems[currentItems.length - 1], timedOut);
+      const lines = buildTrashTalkLines(pct, tier, userOrder[0], userOrder[userOrder.length - 1], timedOut);
       trashIndex = 0;
       const trashQuoteEl = document.getElementById('trashQuote');
       trashQuoteEl.textContent = `"${lines[trashIndex]}"`;
@@ -1097,8 +1332,6 @@
         trashQuoteEl.textContent = `"${lines[trashIndex]}"`;
         document.getElementById('copyConfirm').textContent = '';
       };
-
-      lastScorePayload = { pct, tier, lines };
 
       document.getElementById('shareBtn').onclick = () => {
         const shareUrl = window.location.origin + window.location.pathname;
@@ -1114,7 +1347,6 @@
         });
       };
 
-      // Map score linearly across the 4 equal-width curve quarters (x=16 to x=344)
       const targetRatio = pct === 0 ? 0.0 : Math.max(0.02, Math.min(0.98, pct / 100));
       animateCurveAndFill(targetRatio, () => {
         if (isValedictorian) launchValedictorianCelebration();
