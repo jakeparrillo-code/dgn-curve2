@@ -69,10 +69,10 @@
       transition: background-color 0.4s ease;
     }
 
-    /* Faint pixelated holiday background wallpaper, toggled on */
+    /* Faint pixelated holiday background wallpaper when toggled on */
     body.holiday-mode {
       background-image: radial-gradient(var(--purple-light) 1px, transparent 1px),
-                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><g fill="%234B2E83" fill-opacity="0.04"><rect x="28" y="10" width="4" height="4"/><rect x="28" y="22" width="4" height="4"/><rect x="28" y="34" width="4" height="4"/><rect x="28" y="46" width="4" height="4"/><rect x="10" y="28" width="4" height="4"/><rect x="22" y="28" width="4" height="4"/><rect x="34" y="28" width="4" height="4"/><rect x="46" y="28" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/><rect x="40" y="16" width="4" height="4"/><rect x="16" y="40" width="4" height="4"/><rect x="40" y="40" width="4" height="4"/><rect x="22" y="22" width="16" height="16" fill="none" stroke="%234B2E83" stroke-opacity="0.04" stroke-width="2" stroke-dasharray="2,2"/></g></svg>');
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><g fill="%234B2E83" fill-opacity="0.045"><rect x="28" y="10" width="4" height="4"/><rect x="28" y="22" width="4" height="4"/><rect x="28" y="34" width="4" height="4"/><rect x="28" y="46" width="4" height="4"/><rect x="10" y="28" width="4" height="4"/><rect x="22" y="28" width="4" height="4"/><rect x="34" y="28" width="4" height="4"/><rect x="46" y="28" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/><rect x="40" y="16" width="4" height="4"/><rect x="16" y="40" width="4" height="4"/><rect x="40" y="40" width="4" height="4"/><rect x="22" y="22" width="16" height="16" fill="none" stroke="%234B2E83" stroke-opacity="0.045" stroke-width="2" stroke-dasharray="2,2"/></g></svg>');
       background-size: 60px 60px;
     }
 
@@ -144,90 +144,94 @@
 
     header {
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
+    /* Centered Stacked Logo & Wordmark */
     .logo-wrap {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-decoration: none;
       color: inherit;
       cursor: pointer;
-      position: relative;
-      gap: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .logo-curve {
-      width: 84px;
-      height: 52px;
+      width: 150px;
+      height: 62px;
       display: block;
     }
 
-    .logo-text-group {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-    }
-
     .logo-wordmark {
-      font-size: 32px;
-      font-weight: 700;
+      font-size: 34px;
+      font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--ink);
       line-height: 1.05;
+      margin-top: 4px;
     }
 
-    /* Holiday Stamp Badge */
+    /* Holiday Stamp Badge (Takes zero space in default mode, centers cleanly below wordmark in Holiday mode) */
     .holiday-badge {
-      display: inline-flex;
+      display: none;
       align-items: center;
-      gap: 5px;
-      font-size: 10px;
+      gap: 6px;
+      font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--purple);
-      background: var(--purple-q1);
+      background: #FFFFFF;
       border: 2px dashed var(--purple);
       border-radius: 6px;
-      padding: 3px 7px;
-      margin-top: 3px;
-      opacity: 0;
-      transform: scale(0.6) rotate(-4deg);
-      pointer-events: none;
-      transition: opacity 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-                  transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      padding: 4px 10px;
+      margin-top: 7px;
+      box-shadow: 2px 2px 0 var(--purple-light);
+      transform: rotate(-1.5deg);
     }
 
     body.holiday-mode .holiday-badge {
-      opacity: 1;
-      transform: scale(1) rotate(-1.5deg);
+      display: inline-flex;
+      animation: badgePop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 
-    /* Holiday Toggle Bar */
+    @keyframes badgePop {
+      0% { opacity: 0; transform: scale(0.55) rotate(-5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-1.5deg); }
+    }
+
+    /* Holiday Toggle Pill */
     .toggle-bar {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin: 4px 0 14px;
+      gap: 9px;
+      margin: 2px 0 6px;
       background: #FFFFFF;
       border: 1.5px solid var(--border);
       border-radius: 999px;
-      padding: 6px 14px;
-      box-shadow: 1.5px 1.5px 0 var(--border);
+      padding: 5px 13px;
+      box-shadow: 2px 2px 0 var(--border);
       user-select: none;
+    }
+
+    body.holiday-mode .toggle-bar {
+      border-color: var(--purple);
+      box-shadow: 2px 2px 0 var(--purple);
     }
 
     .toggle-label {
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       color: var(--ink);
     }
 
@@ -280,18 +284,12 @@
 
     input:checked + .slider {
       background-color: var(--purple-light);
+      border-color: var(--purple);
     }
 
     input:checked + .slider:before {
       transform: translateX(16px);
       background-color: var(--purple);
-    }
-
-    .tagline {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-      font-weight: 500;
     }
 
     .card {
@@ -325,6 +323,7 @@
 
     body.holiday-mode .card {
       border-color: var(--purple);
+      box-shadow: 4px 4px 0 var(--purple);
       padding-top: 28px;
     }
 
@@ -359,12 +358,11 @@
       font-weight: 800;
       line-height: 1.2;
       color: var(--ink);
-      margin-bottom: 10px;
+      margin-bottom: 0;
       position: relative;
-      transition: padding 0.3s ease;
     }
 
-    /* Topic Box with Pixelated Snowflakes */
+    /* Topic Box with Pixelated Purple Snowflakes */
     .topic-box-wrap {
       padding: 14px;
       border-radius: 8px;
@@ -376,7 +374,7 @@
     body.holiday-mode .topic-box-wrap {
       border-color: var(--purple);
       background-color: var(--purple-q1);
-      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><g fill="%234B2E83" fill-opacity="0.07"><rect x="18" y="4" width="4" height="4"/><rect x="18" y="14" width="4" height="4"/><rect x="18" y="24" width="4" height="4"/><rect x="18" y="34" width="4" height="4"/><rect x="4" y="18" width="4" height="4"/><rect x="14" y="18" width="4" height="4"/><rect x="24" y="18" width="4" height="4"/><rect x="34" y="18" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="26" y="10" width="4" height="4"/><rect x="10" y="26" width="4" height="4"/><rect x="26" y="26" width="4" height="4"/></g></svg>');
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><g fill="%234B2E83" fill-opacity="0.085"><rect x="18" y="4" width="4" height="4"/><rect x="18" y="14" width="4" height="4"/><rect x="18" y="24" width="4" height="4"/><rect x="18" y="34" width="4" height="4"/><rect x="4" y="18" width="4" height="4"/><rect x="14" y="18" width="4" height="4"/><rect x="24" y="18" width="4" height="4"/><rect x="34" y="18" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="26" y="10" width="4" height="4"/><rect x="10" y="26" width="4" height="4"/><rect x="26" y="26" width="4" height="4"/></g></svg>');
       background-size: 40px 40px;
     }
 
@@ -396,6 +394,10 @@
       width: 100%;
       height: 6px;
       background: #EAE5DC;
+    }
+
+    body.holiday-mode .timer-track {
+      top: 12px;
     }
 
     .timer-fill {
@@ -450,6 +452,17 @@
       line-height: 1.22;
       color: var(--ink);
       margin-bottom: 5px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    body.holiday-mode .topic-title {
+      padding: 10px 12px;
+      border: 1.5px solid var(--purple);
+      background-color: var(--purple-q1);
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><g fill="%234B2E83" fill-opacity="0.085"><rect x="18" y="4" width="4" height="4"/><rect x="18" y="14" width="4" height="4"/><rect x="18" y="24" width="4" height="4"/><rect x="18" y="34" width="4" height="4"/><rect x="4" y="18" width="4" height="4"/><rect x="14" y="18" width="4" height="4"/><rect x="24" y="18" width="4" height="4"/><rect x="34" y="18" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="26" y="10" width="4" height="4"/><rect x="10" y="26" width="4" height="4"/><rect x="26" y="26" width="4" height="4"/></g></svg>');
+      background-size: 40px 40px;
+      margin-bottom: 8px;
     }
 
     .rank-hint {
@@ -503,6 +516,11 @@
       cursor: grab;
       box-shadow: 2px 2px 0 var(--border);
       touch-action: none;
+    }
+
+    body.holiday-mode .rank-slot.filled {
+      border-color: var(--purple);
+      box-shadow: 2px 2px 0 var(--purple);
     }
 
     .rank-slot.filled:active {
@@ -645,6 +663,11 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
+    }
+
+    body.holiday-mode .choice-chip {
+      border-color: var(--purple);
+      box-shadow: 2px 2px 0 var(--purple);
     }
 
     .choice-chip:hover {
@@ -874,6 +897,10 @@
       background: var(--bg);
     }
 
+    body.holiday-mode .compare-box {
+      border-color: var(--purple);
+    }
+
     .compare-head {
       display: grid;
       grid-template-columns: 1fr 34px 1fr;
@@ -1092,6 +1119,11 @@
       transition: transform 0.1s ease, background-color 0.1s ease;
     }
 
+    body.holiday-mode .archive-action-btn {
+      border-color: var(--purple);
+      box-shadow: 3px 3px 0 var(--purple);
+    }
+
     .archive-action-btn:hover {
       background: var(--purple-q1);
     }
@@ -1116,6 +1148,11 @@
       border-radius: 10px;
       padding: 14px;
       box-shadow: 4px 4px 0 var(--border);
+    }
+
+    body.holiday-mode .archive-drawer {
+      border-color: var(--purple);
+      box-shadow: 4px 4px 0 var(--purple);
     }
 
     .drawer-header {
@@ -1248,19 +1285,17 @@
           </g>
           <use href="#logoBellShape" stroke="#4B2E83" stroke-width="4" stroke-linejoin="round" />
         </svg>
-        <div class="logo-text-group">
-          <div class="logo-wordmark">DGN Curve</div>
-          <div class="holiday-badge" id="logoHolidayBadge">
-            <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" style="display:inline-block; vertical-align:-1px;"><path d="M8 1.5a.5.5 0 0 1 .5.5v2.24l1.58-1.58a.5.5 0 1 1 .71.71L9.21 5l1.58 1.58a.5.5 0 0 1-.71.71L8.5 5.71V8a.5.5 0 0 1-1 0V5.71l-1.58 1.58a.5.5 0 0 1-.71-.71L6.79 5 5.21 3.42a.5.5 0 0 1 .71-.71L7.5 4.24V2a.5.5 0 0 1 .5-.5zM1.5 8a.5.5 0 0 1 .5-.5h2.24l-1.58-1.58a.5.5 0 0 1 .71-.71L5 6.79l1.58-1.58a.5.5 0 0 1 .71.71L5.71 7.5H8a.5.5 0 0 1 0 1H5.71l1.58 1.58a.5.5 0 0 1-.71.71L5 9.21l-1.58 1.58a.5.5 0 0 1-.71-.71L3.74 8.5H2a.5.5 0 0 1-.5-.5z"/></svg>
-            Holiday Edition
-          </div>
+        <div class="logo-wordmark">DGN Curve</div>
+        <div class="holiday-badge" id="logoHolidayBadge">
+          <svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M8 1.5a.5.5 0 0 1 .5.5v2.24l1.58-1.58a.5.5 0 1 1 .71.71L9.21 5l1.58 1.58a.5.5 0 0 1-.71.71L8.5 5.71V8a.5.5 0 0 1-1 0V5.71l-1.58 1.58a.5.5 0 0 1-.71-.71L6.79 5 5.21 3.42a.5.5 0 0 1 .71-.71L7.5 4.24V2a.5.5 0 0 1 .5-.5zM1.5 8a.5.5 0 0 1 .5-.5h2.24l-1.58-1.58a.5.5 0 0 1 .71-.71L5 6.79l1.58-1.58a.5.5 0 0 1 .71.71L5.71 7.5H8a.5.5 0 0 1 0 1H5.71l1.58 1.58a.5.5 0 0 1-.71.71L5 9.21l-1.58 1.58a.5.5 0 0 1-.71-.71L3.74 8.5H2a.5.5 0 0 1-.5-.5z"/></svg>
+          Holiday Edition
         </div>
       </a>
-      
+
       <!-- Holiday Mode Toggle -->
       <div class="toggle-bar">
         <span class="toggle-label">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+          <svg viewBox="0 0 16 16"><path d="M8 1.5a.5.5 0 0 1 .5.5v2.24l1.58-1.58a.5.5 0 1 1 .71.71L9.21 5l1.58 1.58a.5.5 0 0 1-.71.71L8.5 5.71V8a.5.5 0 0 1-1 0V5.71l-1.58 1.58a.5.5 0 0 1-.71-.71L6.79 5 5.21 3.42a.5.5 0 0 1 .71-.71L7.5 4.24V2a.5.5 0 0 1 .5-.5zM1.5 8a.5.5 0 0 1 .5-.5h2.24l-1.58-1.58a.5.5 0 0 1 .71-.71L5 6.79l1.58-1.58a.5.5 0 0 1 .71.71L5.71 7.5H8a.5.5 0 0 1 0 1H5.71l1.58 1.58a.5.5 0 0 1-.71.71L5 9.21l-1.58 1.58a.5.5 0 0 1-.71-.71L3.74 8.5H2a.5.5 0 0 1-.5-.5z"/></svg>
           Holiday Edition
         </span>
         <label class="switch">
@@ -1268,12 +1303,11 @@
           <span class="slider"></span>
         </label>
       </div>
-
-      <div class="tagline">Five picks. 25 seconds. See where you land on the DGN Curve.</div>
     </header>
 
     <!-- Loading Card -->
     <div class="card" id="loadingCard">
+      <div class="holiday-trim"></div>
       <div class="loading-state" id="loadingText">Loading today's ranking...</div>
     </div>
 
@@ -1471,7 +1505,6 @@
     const ctx = canvas.getContext('2d');
     let flakes = [];
     let animationFrameId = null;
-    let snowfallIntensity = 20; // Normal snowfall count
 
     function resizeCanvas() {
       canvas.width = window.innerWidth;
@@ -1487,7 +1520,7 @@
       reset(isBurst = false) {
         this.x = Math.random() * canvas.width;
         this.y = isBurst ? Math.random() * canvas.height * 0.4 : -10;
-        this.size = Math.random() * 3 + 1;
+        this.size = Math.random() * 3 + 1.2;
         this.speedY = Math.random() * 1.5 + 0.8;
         this.speedX = (Math.random() - 0.5) * 0.6;
         this.opacity = Math.random() * 0.6 + 0.4;
@@ -1505,26 +1538,25 @@
       draw() {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(75, 46, 131, ${this.opacity * 0.8})`; // Stitched purple snowflakes
+        ctx.fillStyle = `rgba(75, 46, 131, ${this.opacity * 0.8})`;
         ctx.fill();
       }
     }
 
     function initSnow() {
       flakes = [];
-      const count = window.innerWidth < 500 ? 50 : 100;
+      const count = window.innerWidth < 500 ? 55 : 105;
       for (let i = 0; i < count; i++) {
         flakes.push(new Snowflake(true));
       }
     }
 
     function burstSnowAnimation() {
-      // Create a rapid flurry effect on toggle
       const extraFlakes = [];
       for (let i = 0; i < 80; i++) {
         const f = new Snowflake(false);
         f.y = Math.random() * -100;
-        f.speedY = Math.random() * 3 + 2; // faster fall
+        f.speedY = Math.random() * 3 + 2;
         extraFlakes.push(f);
       }
       flakes = [...flakes, ...extraFlakes];
@@ -1540,7 +1572,6 @@
       animationFrameId = requestAnimationFrame(animateSnow);
     }
 
-    // Holiday Mode Toggle Handler
     holidayToggle.addEventListener('change', (e) => {
       if (e.target.checked) {
         document.body.classList.add('holiday-mode');
@@ -1556,7 +1587,6 @@
       }
     });
 
-    // Check saved holiday preference
     if (localStorage.getItem('dgn_holiday_mode') === 'true') {
       holidayToggle.checked = true;
       document.body.classList.add('holiday-mode');
