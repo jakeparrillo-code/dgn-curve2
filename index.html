@@ -64,6 +64,16 @@
       flex-direction: column;
       align-items: center;
       padding: 20px 16px 40px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease;
+    }
+
+    /* Faint pixelated holiday background wallpaper, toggled on */
+    body.holiday-mode {
+      background-image: radial-gradient(var(--purple-light) 1px, transparent 1px),
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><g fill="%234B2E83" fill-opacity="0.04"><rect x="28" y="10" width="4" height="4"/><rect x="28" y="22" width="4" height="4"/><rect x="28" y="34" width="4" height="4"/><rect x="28" y="46" width="4" height="4"/><rect x="10" y="28" width="4" height="4"/><rect x="22" y="28" width="4" height="4"/><rect x="34" y="28" width="4" height="4"/><rect x="46" y="28" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/><rect x="40" y="16" width="4" height="4"/><rect x="16" y="40" width="4" height="4"/><rect x="40" y="40" width="4" height="4"/><rect x="22" y="22" width="16" height="16" fill="none" stroke="%234B2E83" stroke-opacity="0.04" stroke-width="2" stroke-dasharray="2,2"/></g></svg>');
+      background-size: 60px 60px;
     }
 
     #celebrationLayer {
@@ -85,6 +95,23 @@
       0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85); opacity: 1; }
       80% { opacity: 1; }
       100% { transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(var(--spin, 540deg)) scale(1); opacity: 0; }
+    }
+
+    /* Falling Snow Animation Canvas */
+    #snowCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    body.holiday-mode #snowCanvas {
+      opacity: 0.85;
     }
 
     /* Floating Touch Drag Ghost */
@@ -111,27 +138,39 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      position: relative;
+      z-index: 10;
     }
 
     header {
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       width: 100%;
     }
 
     .logo-wrap {
       display: inline-flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-decoration: none;
       color: inherit;
       cursor: pointer;
+      position: relative;
+      gap: 12px;
+      margin-bottom: 8px;
     }
 
     .logo-curve {
-      width: 150px;
-      height: 62px;
+      width: 84px;
+      height: 52px;
       display: block;
+    }
+
+    .logo-text-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
     }
 
     .logo-wordmark {
@@ -140,13 +179,118 @@
       letter-spacing: -0.03em;
       color: var(--ink);
       line-height: 1.05;
-      margin-top: 4px;
+    }
+
+    /* Holiday Stamp Badge */
+    .holiday-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--purple);
+      background: var(--purple-q1);
+      border: 2px dashed var(--purple);
+      border-radius: 6px;
+      padding: 3px 7px;
+      margin-top: 3px;
+      opacity: 0;
+      transform: scale(0.6) rotate(-4deg);
+      pointer-events: none;
+      transition: opacity 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                  transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    body.holiday-mode .holiday-badge {
+      opacity: 1;
+      transform: scale(1) rotate(-1.5deg);
+    }
+
+    /* Holiday Toggle Bar */
+    .toggle-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 14px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 1.5px 1.5px 0 var(--border);
+      user-select: none;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .toggle-label svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--purple);
+      transition: transform 0.6s ease;
+    }
+
+    body.holiday-mode .toggle-label svg {
+      transform: rotate(180deg);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #DDD8CE;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      transition: .25s ease;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 12px;
+      width: 12px;
+      left: 3px;
+      bottom: 2.5px;
+      background-color: var(--border);
+      border-radius: 50%;
+      transition: .25s ease;
+    }
+
+    input:checked + .slider {
+      background-color: var(--purple-light);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(16px);
+      background-color: var(--purple);
     }
 
     .tagline {
       font-size: 13px;
       color: var(--muted);
-      margin-top: 5px;
+      margin-top: 2px;
       font-weight: 500;
     }
 
@@ -159,6 +303,29 @@
       box-shadow: 4px 4px 0 var(--border);
       position: relative;
       overflow: hidden;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    /* Holiday Decorative Sweater Trim Band */
+    .holiday-trim {
+      height: 12px;
+      width: 100%;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="30" height="12" viewBox="0 0 30 12"><path d="M0 6 L5 1 L10 6 L15 1 L20 6 L25 1 L30 6" fill="none" stroke="%234B2E83" stroke-width="2"/><circle cx="5" cy="8" r="1.5" fill="%234B2E83"/><circle cx="15" cy="8" r="1.5" fill="%234B2E83"/><circle cx="25" cy="8" r="1.5" fill="%234B2E83"/><rect x="0" y="0" width="30" height="2" fill="%234B2E83"/></svg>');
+      background-size: 30px 12px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: none;
+      opacity: 0.9;
+    }
+
+    body.holiday-mode .holiday-trim {
+      display: block;
+    }
+
+    body.holiday-mode .card {
+      border-color: var(--purple);
+      padding-top: 28px;
     }
 
     /* Intro / Start Screen Card */
@@ -179,6 +346,12 @@
       border-radius: 999px;
       padding: 4px 12px;
       margin-bottom: 14px;
+      transition: all 0.3s ease;
+    }
+
+    body.holiday-mode .intro-date-pill {
+      background: #FFFFFF;
+      border: 1.5px dashed var(--purple);
     }
 
     .intro-topic {
@@ -187,6 +360,24 @@
       line-height: 1.2;
       color: var(--ink);
       margin-bottom: 10px;
+      position: relative;
+      transition: padding 0.3s ease;
+    }
+
+    /* Topic Box with Pixelated Snowflakes */
+    .topic-box-wrap {
+      padding: 14px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      margin-bottom: 14px;
+      transition: all 0.4s ease;
+    }
+
+    body.holiday-mode .topic-box-wrap {
+      border-color: var(--purple);
+      background-color: var(--purple-q1);
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><g fill="%234B2E83" fill-opacity="0.07"><rect x="18" y="4" width="4" height="4"/><rect x="18" y="14" width="4" height="4"/><rect x="18" y="24" width="4" height="4"/><rect x="18" y="34" width="4" height="4"/><rect x="4" y="18" width="4" height="4"/><rect x="14" y="18" width="4" height="4"/><rect x="24" y="18" width="4" height="4"/><rect x="34" y="18" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="26" y="10" width="4" height="4"/><rect x="10" y="26" width="4" height="4"/><rect x="26" y="26" width="4" height="4"/></g></svg>');
+      background-size: 40px 40px;
     }
 
     .intro-sub {
@@ -1036,6 +1227,7 @@
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas"></canvas>
   <div id="celebrationLayer" aria-hidden="true"></div>
 
   <div class="container">
@@ -1056,8 +1248,28 @@
           </g>
           <use href="#logoBellShape" stroke="#4B2E83" stroke-width="4" stroke-linejoin="round" />
         </svg>
-        <div class="logo-wordmark">DGN Curve</div>
+        <div class="logo-text-group">
+          <div class="logo-wordmark">DGN Curve</div>
+          <div class="holiday-badge" id="logoHolidayBadge">
+            <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" style="display:inline-block; vertical-align:-1px;"><path d="M8 1.5a.5.5 0 0 1 .5.5v2.24l1.58-1.58a.5.5 0 1 1 .71.71L9.21 5l1.58 1.58a.5.5 0 0 1-.71.71L8.5 5.71V8a.5.5 0 0 1-1 0V5.71l-1.58 1.58a.5.5 0 0 1-.71-.71L6.79 5 5.21 3.42a.5.5 0 0 1 .71-.71L7.5 4.24V2a.5.5 0 0 1 .5-.5zM1.5 8a.5.5 0 0 1 .5-.5h2.24l-1.58-1.58a.5.5 0 0 1 .71-.71L5 6.79l1.58-1.58a.5.5 0 0 1 .71.71L5.71 7.5H8a.5.5 0 0 1 0 1H5.71l1.58 1.58a.5.5 0 0 1-.71.71L5 9.21l-1.58 1.58a.5.5 0 0 1-.71-.71L3.74 8.5H2a.5.5 0 0 1-.5-.5z"/></svg>
+            Holiday Edition
+          </div>
+        </div>
       </a>
+      
+      <!-- Holiday Mode Toggle -->
+      <div class="toggle-bar">
+        <span class="toggle-label">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+          Holiday Edition
+        </span>
+        <label class="switch">
+          <input type="checkbox" id="holidayToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="tagline">Five picks. 25 seconds. See where you land on the DGN Curve.</div>
     </header>
 
     <!-- Loading Card -->
@@ -1065,16 +1277,20 @@
       <div class="loading-state" id="loadingText">Loading today's ranking...</div>
     </div>
 
-    <!-- Intro / Start Screen Card (Alright, Rank These style) -->
+    <!-- Intro / Start Screen Card -->
     <div class="card intro-card hidden" id="introCard">
+      <div class="holiday-trim"></div>
       <div class="intro-date-pill" id="introDatePill">TODAY • 2026-12-10</div>
-      <h1 class="intro-topic" id="introTopicTitle"></h1>
+      <div class="topic-box-wrap">
+        <h1 class="intro-topic" id="introTopicTitle"></h1>
+      </div>
       <p class="intro-sub">Five picks. 25 seconds. See where you land on the DGN Curve.</p>
       <button type="button" class="btn" id="startPlayBtn">Play Today's Topic</button>
     </div>
 
     <!-- Active Ranking Card -->
     <div class="card hidden" id="playCard">
+      <div class="holiday-trim"></div>
       <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
       <div class="card-top-row">
         <span class="kicker" id="dateKicker">TODAY'S RANKING</span>
@@ -1098,6 +1314,7 @@
 
     <!-- Score & Bell Curve Card -->
     <div class="card hidden" id="scoreCard">
+      <div class="holiday-trim"></div>
       <div class="score-header">
         <div class="score-big" id="scorePct">88%</div>
         <div class="score-sub" id="scoreSub">ALIGNED WITH DGN</div>
@@ -1247,6 +1464,105 @@
     const yesterdayBtn = document.getElementById('yesterdayBtn');
     const browseDaysBtn = document.getElementById('browseDaysBtn');
     const archiveDrawer = document.getElementById('archiveDrawer');
+    const holidayToggle = document.getElementById('holidayToggle');
+
+    // Canvas Snowfall System
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    let animationFrameId = null;
+    let snowfallIntensity = 20; // Normal snowfall count
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Snowflake {
+      constructor(isBurst = false) {
+        this.reset(isBurst);
+      }
+      reset(isBurst = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = isBurst ? Math.random() * canvas.height * 0.4 : -10;
+        this.size = Math.random() * 3 + 1;
+        this.speedY = Math.random() * 1.5 + 0.8;
+        this.speedX = (Math.random() - 0.5) * 0.6;
+        this.opacity = Math.random() * 0.6 + 0.4;
+        this.swing = Math.random() * 100;
+        this.swingSpeed = Math.random() * 0.02 + 0.01;
+      }
+      update() {
+        this.swing += this.swingSpeed;
+        this.x += this.speedX + Math.sin(this.swing) * 0.25;
+        this.y += this.speedY;
+        if (this.y > canvas.height + 10) {
+          this.reset(false);
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(75, 46, 131, ${this.opacity * 0.8})`; // Stitched purple snowflakes
+        ctx.fill();
+      }
+    }
+
+    function initSnow() {
+      flakes = [];
+      const count = window.innerWidth < 500 ? 50 : 100;
+      for (let i = 0; i < count; i++) {
+        flakes.push(new Snowflake(true));
+      }
+    }
+
+    function burstSnowAnimation() {
+      // Create a rapid flurry effect on toggle
+      const extraFlakes = [];
+      for (let i = 0; i < 80; i++) {
+        const f = new Snowflake(false);
+        f.y = Math.random() * -100;
+        f.speedY = Math.random() * 3 + 2; // faster fall
+        extraFlakes.push(f);
+      }
+      flakes = [...flakes, ...extraFlakes];
+    }
+
+    function animateSnow() {
+      if (!document.body.classList.contains('holiday-mode')) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flakes.forEach(f => {
+        f.update();
+        f.draw();
+      });
+      animationFrameId = requestAnimationFrame(animateSnow);
+    }
+
+    // Holiday Mode Toggle Handler
+    holidayToggle.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        document.body.classList.add('holiday-mode');
+        initSnow();
+        burstSnowAnimation();
+        animateSnow();
+        localStorage.setItem('dgn_holiday_mode', 'true');
+      } else {
+        document.body.classList.remove('holiday-mode');
+        cancelAnimationFrame(animationFrameId);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        localStorage.setItem('dgn_holiday_mode', 'false');
+      }
+    });
+
+    // Check saved holiday preference
+    if (localStorage.getItem('dgn_holiday_mode') === 'true') {
+      holidayToggle.checked = true;
+      document.body.classList.add('holiday-mode');
+      initSnow();
+      animateSnow();
+    }
 
     function getCentralToday() {
       const parts = new Intl.DateTimeFormat('en-CA', {
